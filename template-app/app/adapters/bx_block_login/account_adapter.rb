@@ -10,11 +10,17 @@ module BxBlockLogin
           full_phone_number: phone,
           activated: true)
       when 'email_account'
-        email = account_params.email.downcase
+        if account_params.email.present?
+          field = :email
+          value = account_params.email.downcase
+        else
+          field = :user_name
+          value = account_params.user_name.downcase
+        end
 
         account = AccountBlock::EmailAccount
-          .where('LOWER(email) = ?', email)
-          .where(:activated => true)
+          .where("LOWER(#{field}) = ?", value)
+          .where(activated: true)
           .first
       when 'social_account'
         account = AccountBlock::SocialAccount.find_by(
