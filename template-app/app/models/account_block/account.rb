@@ -1,6 +1,7 @@
 module AccountBlock
   class Account < AccountBlock::ApplicationRecord
     ActiveSupport.run_load_hooks(:account, self)
+
     self.table_name = :accounts
 
     include Wisper::Publisher
@@ -10,6 +11,7 @@ module AccountBlock
     before_create :generate_api_key
     has_one :blacklist_user, class_name: "AccountBlock::BlackListUser", dependent: :destroy
     after_save :set_black_listed_user
+    validates_acceptance_of :terms_and_condition
 
     enum status: %i[regular suspended deleted]
 

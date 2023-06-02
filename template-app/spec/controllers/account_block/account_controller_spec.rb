@@ -1,9 +1,16 @@
 require 'rails_helper'
+require 'helpers/account_helper'
 
 RSpec.describe AccountBlock::AccountsController, type: :controller do
 
   describe "#index" do
     it 'will return list of purchase orders' do
+      account = AccountBlock::EmailAccount.create(email: Faker::Internet.email, password: "123456", terms_and_condition: true)
+      get :index
+      expect(response).to have_http_status(200)
+    end
+
+    it 'will not return list of purchase orders' do
       account = AccountBlock::EmailAccount.create(email: Faker::Internet.email, password: "123456")
       get :index
       expect(response).to have_http_status(200)
@@ -20,7 +27,8 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
               user_name: 'johndoe12',
               email: Faker::Internet.email,
               password: '123456',
-              activated: true
+              activated: true,
+              terms_and_condition: true
             }
           }
         }
@@ -39,15 +47,15 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
       end
     end
 
-    context 'phone number exist' do
-      let(:account) { FactoryBot.create(:email_account) }
-      it 'when phone number is already taken' do
-        params = { data: { attributes: { email: Faker::Internet.email, full_phone_number: account.full_phone_number, password:"Xyz123!abc" }}}
-        post :create, params: params
-        expect(response).to have_http_status :unprocessable_entity
+      context 'phone number exist' do
+        let(:account) { FactoryBot.create(:email_account) }
+        it 'when phone number is already taken' do
+          params = { data: { attributes: { email: Faker::Internet.email, full_phone_number: account.full_phone_number, password:"Xyz123!abc" }}}
+          post :create, params: params
+          expect(response).to have_http_status :unprocessable_entity
+        end
       end
-    end
-  end
+   end
 
   describe "#search" do
     let(:account) { FactoryBot.create(:email_account, activated: true) }
@@ -58,5 +66,7 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
       expect(response).to have_http_status :ok
     end
   end
-
 end
+
+
+

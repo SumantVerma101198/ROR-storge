@@ -6,6 +6,7 @@ FactoryBot.define do
     full_phone_number {"919876543210"}
     password {"Ram@123"}
     activated {true}
+    terms_and_condition {true}
   end
 
   factory :account_1, class: 'AccountBlock::Account' do
@@ -14,6 +15,7 @@ FactoryBot.define do
     full_phone_number {"919876543211"}
     password {"John@123"}
     activated {true}
+    terms_and_condition {true}
   end
 
   factory :email_account, class: 'AccountBlock::EmailAccount' do
@@ -22,5 +24,6 @@ FactoryBot.define do
     full_phone_number {"919876543210"}
     password {"John@123"}
     activated {true}
+    terms_and_condition {true}
   end
 end

@@ -3,6 +3,7 @@ module AccountBlock
     include BuilderJsonWebToken::JsonWebTokenValidation
 
     before_action :validate_json_web_token, only: [ :change_email_address, :change_phone_number, :specific_account, :logged_user]
+    skip_before_action :validate_json_web_token,only: [:create]
 
     def create
       case params[:data][:type] #### rescue invalid API format
@@ -37,12 +38,12 @@ module AccountBlock
         end
 
       when "email_account"
-        account_params = jsonapi_deserialize(params)
-
-        query_email = account_params["email"].downcase
+        account_params =jsonapi_deserialize(params)
+        query_email = account_params['email'].downcase
         account = EmailAccount.where("LOWER(email) = ?", query_email).first
 
-        validator = EmailValidation.new(account_params["email"])
+        # validator = EmailValidation.new(account_params[:email])
+        validator = EmailValidation.new(jsonapi_deserialize(params)['email'])
 
         if account || !validator.valid?
           return render json: {errors: [
@@ -52,7 +53,6 @@ module AccountBlock
 
         @account = EmailAccount.new(jsonapi_deserialize(params))
         @account.platform = request.headers["platform"].downcase if request.headers.include?("platform")
-
         if @account.save
           EmailValidationMailer
             .with(account: @account, host: request.base_url)
@@ -61,8 +61,7 @@ module AccountBlock
             token: encode(@account.id)
           }).serializable_hash, status: :created
         else
-          render json: {errors: format_activerecord_errors(@account.errors)},
-            status: :unprocessable_entity
+          render json: { message: 'You have not accepted the terms and conditions.' }, status: 404
         end
 
       when "social_account"

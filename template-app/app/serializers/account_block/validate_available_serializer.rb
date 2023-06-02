@@ -2,7 +2,7 @@ module AccountBlock
   class ValidateAvailableSerializer
     include FastJsonapi::ObjectSerializer
 
-    attributes :activated
+    attributes :activated, :terms_and_conditions
 
     set_id do |object|
       object.class.name.underscore
