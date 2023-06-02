@@ -12,6 +12,7 @@ RSpec.describe BxBlockLogin::LoginsController, type: :controller do
             attributes: {
               email: email_account.email,
               password: email_account.password,
+              terms_and_condition: true
             }
           }
         }

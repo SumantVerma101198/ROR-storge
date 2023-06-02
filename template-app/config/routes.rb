@@ -14,14 +14,29 @@ Rails.application.routes.draw do
     resource :logins, only: %i(create)
   end
 
+  namespace :bx_block_forgot_password do
+    resources :otps, only: [:create]
+    resources :otp_confirmations, only: [:create]
+    resources :passwords, only: [:create]  do
+      get :password_link, on: :collection
+    end
+    # get '/password_reset', to: 'passwords#password_reset'
+    # put '/new_password_set', to: 'passwords#new_password_set'
+  end
+  get '/otp_confirmation', to: 'bx_block_profile/passwords#otp_confirmation'
+  put '/new_password_set', to: 'bx_block_profile/passwords#new_password_set'
+  post '/bx_block_forgot_password/otps', to: 'bx_block_forgot_password/otps#create'
+  # get '/password_reset', to: 'bx_block_profile/passwords#password_reset'
   # ---------------Account------------------
   get '/accounts', to: "account_block/accounts#index"
   post '/accounts', to: "account_block/accounts#create"
   get '/search', to: "account_block/accounts#search"
   get '/logged_user', to: "account_block/accounts#logged_user"
+  get '/specific_account', to: "account_block/accounts#specific_account"
 
   # -----------------Login------------------
   post '/logins', to: "bx_block_login/logins#create"
 
-
+  # --------------------Terms and conditions---------
+  get '/terms_and_conditions', to: 'bx_block_terms_and_conditions/terms_and_conditions#index'
 end
