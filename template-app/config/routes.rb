@@ -39,4 +39,10 @@ Rails.application.routes.draw do
 
   # --------------------Terms and conditions---------
   get '/terms_and_conditions', to: 'bx_block_terms_and_conditions/terms_and_conditions#index'
+
+  namespace :bx_block_settings do
+    resources :settings
+    patch 'password', to: 'settings#password' 
+  end
+
 end
