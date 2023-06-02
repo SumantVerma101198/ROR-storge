@@ -54,9 +54,6 @@ module AccountBlock
         @account = EmailAccount.new(jsonapi_deserialize(params))
         @account.platform = request.headers["platform"].downcase if request.headers.include?("platform")
         if @account.save
-          EmailValidationMailer
-            .with(account: @account, host: request.base_url)
-            .activation_email.deliver
           render json: EmailAccountSerializer.new(@account, meta: {
             token: encode(@account.id)
           }).serializable_hash, status: :created
