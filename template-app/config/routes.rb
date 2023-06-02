@@ -24,4 +24,9 @@ Rails.application.routes.draw do
   post '/logins', to: "bx_block_login/logins#create"
 
 
+  namespace :bx_block_settings do
+    resources :settings
+    patch 'password', to: 'settings#password' 
+  end
+
 end
