@@ -43,6 +43,7 @@ Rails.application.routes.draw do
   namespace :bx_block_settings do
     resources :settings
     patch 'password', to: 'settings#password' 
+    patch 'deactivate', to: 'settings#deactivate'  
   end
 
 end

@@ -1,11 +1,12 @@
 module BxBlockSettings
-  class ApplicationController < BuilderBase::ApplicationController
-    # protect_from_forgery with: :exception
-    include BuilderJsonWebToken::JsonWebTokenValidation
-    #before_action :validate_json_web_token
+   class ApplicationController < BuilderBase::ApplicationController
+   include BuilderJsonWebToken::JsonWebTokenValidation
 
-    def self.current_user
-    	byebug
+    before_action :validate_json_web_token
+
+    private
+
+    def current_user
       begin
         return if @token.blank?
         @current_user = AccountBlock::Account.find(@token.id)

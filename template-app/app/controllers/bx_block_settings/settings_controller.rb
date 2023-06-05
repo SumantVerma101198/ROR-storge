@@ -1,8 +1,8 @@
 module BxBlockSettings
   class SettingsController < ApplicationController
-  	
-   before_action :load_user
-    before_action :current_user
+ 
+    before_action :load_user, :current_user
+    
 
     def index
       settings = Setting.all
@@ -17,6 +17,19 @@ module BxBlockSettings
         render json: { message: 'please check your current password'}
       end
     end
+
+    def deactivate
+     if @user.activated == true
+       if @user.update(activated: false)
+        render json: { message: 'account deactivated successfully'}, status: :ok
+      else
+        render json: { message: 'account not found'}
+      end
+    else
+    	@user.update(activated: true)
+   	    render json: {message: 'account activated successfully'}
+    end
+   end
 
     def load_user
       @user = AccountBlock::Account.find_by(id: current_user.id)
