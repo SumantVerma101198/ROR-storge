@@ -2,7 +2,6 @@ module BxBlockSettings
   class SettingsController < ApplicationController
  
     before_action :load_user, :current_user
-    
 
     def index
       settings = Setting.all
@@ -18,6 +17,7 @@ module BxBlockSettings
       end
     end
 
+
     def deactivate
      if @user.activated == true
        if @user.update(activated: false)
@@ -30,6 +30,7 @@ module BxBlockSettings
    	    render json: {message: 'account activated successfully'}
     end
    end
+
 
     def load_user
       @user = AccountBlock::Account.find_by(id: current_user.id)
