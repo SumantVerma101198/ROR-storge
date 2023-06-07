@@ -31,8 +31,10 @@ Rails.application.routes.draw do
   get '/accounts', to: "account_block/accounts#index"
   post '/accounts', to: "account_block/accounts#create"
   get '/search', to: "account_block/accounts#search"
-  get '/logged_user', to: "account_block/accounts#logged_user"
-  get '/specific_account', to: "account_block/accounts#specific_account"
+  get '/logged_user/:id', to: "account_block/accounts#logged_user"
+  get '/specific_account/:id', to: "account_block/accounts#specific_account"
+  put '/change_phone_number/:id', to:"account_block/accounts#change_phone_number"
+  put '/change_email_address/:id', to: "account_block/accounts#change_email_address"
 
   # -----------------Login------------------
   post '/logins', to: "bx_block_login/logins#create"
@@ -46,4 +48,8 @@ Rails.application.routes.draw do
     patch 'deactivate', to: 'settings#deactivate'  
   end
 
+  # --------------------Contact US---------------
+  namespace :bx_block_contact do
+    resources :contact, only: [:index, :create, :show, :destroy, :update]
+  end
 end
