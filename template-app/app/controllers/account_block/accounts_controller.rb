@@ -2,8 +2,8 @@ module AccountBlock
   class AccountsController < ApplicationController
     include BuilderJsonWebToken::JsonWebTokenValidation
 
-    before_action :validate_json_web_token, only: [ :change_email_address, :change_phone_number, :specific_account, :logged_user]
-    skip_before_action :validate_json_web_token,only: [:create]
+    before_action :validate_json_web_token, only: []
+    skip_before_action :validate_json_web_token,only: [:create, :logged_user, :specific_account,:change_email_address, :change_phone_number]
 
     def create
       case params[:data][:type] #### rescue invalid API format
@@ -42,7 +42,6 @@ module AccountBlock
         query_email = account_params['email'].downcase
         account = EmailAccount.where("LOWER(email) = ?", query_email).first
 
-        # validator = EmailValidation.new(account_params[:email])
         validator = EmailValidation.new(jsonapi_deserialize(params)['email'])
 
         if account || !validator.valid?
@@ -93,15 +92,14 @@ module AccountBlock
     end
 
     def change_email_address
-      query_email = params["email"]
+      query_email = params[:email]
       account = EmailAccount.where("LOWER(email) = ?", query_email).first
-
-      validator = EmailValidation.new(query_email)
-
+      validator = AccountBlock::EmailValidation.new(query_email)
       if account || !validator.valid?
         return render json: {errors: "Email invalid"}, status: :unprocessable_entity
       end
-      @account = Account.find(@token.id)
+
+      @account = Account.find(params[:id])
       if @account.update(email: query_email)
         render json: AccountSerializer.new(@account).serializable_hash, status: :ok
       else
@@ -110,8 +108,8 @@ module AccountBlock
     end
 
     def change_phone_number
-      @account = Account.find(@token.id)
-      if @account.update(full_phone_number: params["full_phone_number"])
+      @account = Account.find(params[:id])
+      if @account.update(full_phone_number: @account[:full_phone_number])
         render json: AccountSerializer.new(@account).serializable_hash, status: :ok
       else
         render json: {errors: "account user phone_number is not updated"}, status: :ok
@@ -119,9 +117,9 @@ module AccountBlock
     end
 
     def specific_account
-      @account = Account.find(@token.id)
-      if @account.present?
-        render json: AccountSerializer.new(@account).serializable_hash, status: :ok
+      @account_id = Account.find(params[:id])
+      if @account_id.present?
+        render json: AccountSerializer.new(@account_id).serializable_hash, status: :ok
       else
         render json: {errors: "account does not exist"}, status: :ok
       end
@@ -137,9 +135,9 @@ module AccountBlock
     end
 
     def logged_user
-      @account = Account.find(@token.id)
-      if @account.present?
-        render json: AccountSerializer.new(@account).serializable_hash, status: :ok
+      @account_id = Account.find(params[:id])
+      if @account_id.present?
+        render json: AccountSerializer.new(@account_id).serializable_hash, status: :ok
       else
         render json: {errors: "account does not exist"}, status: :ok
       end
