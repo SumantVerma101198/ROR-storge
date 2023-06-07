@@ -19,20 +19,14 @@ module BxBlockSettings
 
 
     def deactivate
-     if @user.activated == true
-       if @user.update(activated: false)
+       if @user.delete 
         render json: { message: 'account deactivated successfully'}, status: :ok
       else
         render json: { message: 'account not found'}
-      end
-    else
-    	@user.update(activated: true)
-   	    render json: {message: 'account activated successfully'}
     end
    end
 
-
-    def load_user
+   def load_user
       @user = AccountBlock::Account.find_by(id: current_user.id)
     end
 
@@ -41,5 +35,6 @@ module BxBlockSettings
     def setting_params
     	params.permit(:current_password, :new_password, :confirm_password)
     end
+
   end
 end
