@@ -26,6 +26,16 @@ module BxBlockSettings
     end
    end
 
+   def update_profile
+      @account = AccountBlock::Account.find_by(id: @current_user.id)
+      if @account.present?
+        @account.update(update_params)
+        render json: AccountBlock::AccountSerializer.new(@account).serializable_hash, status: :ok  
+      else
+        render json: {message: 'Not found any user.'}, status: :ok
+      end
+   end
+
    def load_user
       @user = AccountBlock::Account.find_by(id: current_user.id)
     end
@@ -35,6 +45,10 @@ module BxBlockSettings
     def setting_params
     	params.permit(:current_password, :new_password, :confirm_password)
     end
+
+    def update_params
+      params.permit(:bio, :first_name, :last_name, :user_name, :location, :email)
+    end 
 
   end
 end

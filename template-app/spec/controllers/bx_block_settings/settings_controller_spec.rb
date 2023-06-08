@@ -31,4 +31,12 @@ describe BxBlockSettings::SettingsController, :type => :controller do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  describe '/bx_block_settings/u' do
+  	it 'should able to deactivate account' do
+  	  request.headers.merge! ({ token: @token })
+      patch :update_profile, format: :json, params:{first_name: "abcde"}
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end
