@@ -36,11 +36,19 @@ Rails.application.routes.draw do
   put '/change_phone_number/:id', to:"account_block/accounts#change_phone_number"
   put '/change_email_address/:id', to: "account_block/accounts#change_email_address"
 
+
   # -----------------Login------------------
   post '/logins', to: "bx_block_login/logins#create"
 
   # --------------------Terms and conditions---------
   get '/terms_and_conditions', to: 'bx_block_terms_and_conditions/terms_and_conditions#index'
+
+  namespace :bx_block_settings do
+    resources :settings
+    patch 'password', to: 'settings#password' 
+    patch 'deactivate', to: 'settings#deactivate' 
+    patch 'profile_update', to: "settings#update_profile" 
+  end
 
   # --------------------Contact US---------------
   namespace :bx_block_contact do

@@ -1,8 +1,54 @@
 module BxBlockSettings
   class SettingsController < ApplicationController
+ 
+    before_action :load_user, :current_user
+
     def index
       settings = Setting.all
       render json: { settings: settings, message: 'Successfully loaded' }
     end
+
+    def password
+      if @user.authenticate(setting_params[:current_password])
+        @user.update(password: setting_params[:new_password], password_confirmation: setting_params[:confirm_password])
+        render json: { message: 'password updated successfully'}, status: :ok
+      else
+        render json: { message: 'please check your current password'}
+      end
+    end
+
+
+    def deactivate
+       if @user.delete 
+        render json: { message: 'account deactivated successfully'}, status: :ok
+      else
+        render json: { message: 'account not found'}
+    end
+   end
+
+   def update_profile
+      @account = AccountBlock::Account.find_by(id: @current_user.id)
+      if @account.present?
+        @account.update(update_params)
+        render json: AccountBlock::AccountSerializer.new(@account).serializable_hash, status: :ok  
+      else
+        render json: {message: 'Not found any user.'}, status: :ok
+      end
+   end
+
+   def load_user
+      @user = AccountBlock::Account.find_by(id: current_user.id)
+    end
+
+    private
+
+    def setting_params
+    	params.permit(:current_password, :new_password, :confirm_password)
+    end
+
+    def update_params
+      params.permit(:bio, :first_name, :last_name, :user_name, :location, :email)
+    end 
+
   end
 end
