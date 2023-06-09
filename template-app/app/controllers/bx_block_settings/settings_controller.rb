@@ -47,7 +47,7 @@ module BxBlockSettings
     end
 
     def update_params
-      params.permit(:bio, :first_name, :last_name, :user_name, :location, :email)
+      params.permit(:bio, :first_name, :last_name, :user_name, :place, :email)
     end 
 
   end
