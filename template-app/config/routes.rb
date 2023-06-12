@@ -85,4 +85,12 @@ Rails.application.routes.draw do
 
   post '/add', to: 'bx_block_chat/chats/add_user#add'
   get '/add_user', to: 'bx_block_chat/chats/add_user#index'
+  # ----------------Activity feed (add story)---------
+  namespace :bx_block_add_story do
+    resources :add_stories, only: [:index, :create, :show, :destroy, :update]
+  end
+
+  namespace :bx_block_add_story do
+    resources :set_locations, only: [:index, :create]
+  end
 end
