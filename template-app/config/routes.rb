@@ -1,23 +1,31 @@
 Rails.application.routes.draw do
-  get "/healthcheck", to: proc { [200, {}, ["Ok"]] }
+  get '/healthcheck', to: proc { [200, {}, ['Ok']] }
   devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)
   # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
-  namespace :account_block, default: {format: :json} do
+  namespace :account_block, default: { format: :json } do
     # resource :accounts, only: %i(create) do
     resource :accounts do
       get :user_profile, on: :collection
     end
   end
 
-  namespace :bx_block_login, default: {format: :json} do
-    resource :logins, only: %i(create)
+  namespace :bx_block_login, default: { format: :json } do
+    resource :logins, only: %i[create]
+  end
+
+  namespace :bx_block_landingpage do
+    resources :landingpage_images
+  end
+
+  namespace :bx_block_landingpage do
+    resources :landingpage_contents
   end
 
   namespace :bx_block_forgot_password do
     resources :otps, only: [:create]
     resources :otp_confirmations, only: [:create]
-    resources :passwords, only: [:create]  do
+    resources :passwords, only: [:create] do
       get :password_link, on: :collection
     end
     # get '/password_reset', to: 'passwords#password_reset'
@@ -28,17 +36,17 @@ Rails.application.routes.draw do
   post '/bx_block_forgot_password/otps', to: 'bx_block_forgot_password/otps#create'
   # get '/password_reset', to: 'bx_block_profile/passwords#password_reset'
   # ---------------Account------------------
-  get '/accounts', to: "account_block/accounts#index"
-  post '/accounts', to: "account_block/accounts#create"
-  get '/search', to: "account_block/accounts#search"
-  get '/logged_user/:id', to: "account_block/accounts#logged_user"
-  get '/specific_account/:id', to: "account_block/accounts#specific_account"
-  put '/change_phone_number/:id', to:"account_block/accounts#change_phone_number"
-  put '/change_email_address/:id', to: "account_block/accounts#change_email_address"
+  get '/accounts', to: 'account_block/accounts#index'
+  post '/accounts', to: 'account_block/accounts#create'
+  get '/search', to: 'account_block/accounts#search'
+  get '/logged_user/:id', to: 'account_block/accounts#logged_user'
+  get '/specific_account/:id', to: 'account_block/accounts#specific_account'
+  put '/change_phone_number/:id', to: 'account_block/accounts#change_phone_number'
+  put '/change_email_address/:id', to: 'account_block/accounts#change_email_address'
 
 
   # -----------------Login------------------
-  post '/logins', to: "bx_block_login/logins#create"
+  post '/logins', to: 'bx_block_login/logins#create'
 
   # --------------------Terms and conditions---------
   get '/terms_and_conditions', to: 'bx_block_terms_and_conditions/terms_and_conditions#index'
@@ -52,6 +60,6 @@ Rails.application.routes.draw do
 
   # --------------------Contact US---------------
   namespace :bx_block_contact do
-    resources :contact, only: [:index, :create, :show, :destroy, :update]
+    resources :contact, only: %i[index create show destroy update]
   end
 end
