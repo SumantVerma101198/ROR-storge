@@ -54,4 +54,12 @@ Rails.application.routes.draw do
   namespace :bx_block_contact do
     resources :contact, only: [:index, :create, :show, :destroy, :update]
   end
+  # ----------------Activity feed (add story)---------
+  namespace :bx_block_add_story do
+    resources :add_stories, only: [:index, :create, :show, :destroy, :update]
+  end
+
+  namespace :bx_block_add_story do
+    resources :set_locations, only: [:index, :create]
+  end
 end
