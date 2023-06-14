@@ -3,36 +3,32 @@ module BxBlockPosts
 
     attributes *[
         :id,
-        :name,
-        :description,
         :body,
-        :location,
-        :account_id,
-        :created_at,
-        :updated_at
+        :mention,
+        :location
     ]
+
+      attributes :location do |object|
+        object&.set_location
+      end
 
     attribute :model_name do |object|
       object.class.name
     end
 
-    attribute :images_and_videos do |object|
-      object.images.attached? ?
-        object.images.map { |img|
+    attribute :images do |object, params|
+      host = params[:host] || ''
+
+      if object.images.attached?
+        object.images.map { |image|
           {
-            id: img.id, filename: img.filename,
-            url: Rails.application.routes.url_helpers.url_for(img),
-            type: img.blob.content_type.split('/')[0]
+              id: image.id,
+              url: host + Rails.application.routes.url_helpers.rails_blob_url(
+                image, only_path: true
+              )
           }
-        } : []
-    end
-
-    attribute :media do |object|
-      object.media_url
-    end
-
-    attribute :created_at do |object|
-      "#{time_ago_in_words(object.created_at)} ago"
+        }
+      end
     end
   end
 end

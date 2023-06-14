@@ -5,23 +5,24 @@ module BxBlockPosts
     include Validators
     IMAGE_CONTENT_TYPES = %w(image/jpg image/jpeg image/png)
 
-    has_many_attached :images, dependent: :destroy
-
     belongs_to :category,
-               class_name: 'BxBlockCategories::Category'
+               class_name: 'BxBlockCategories::Category', optional: true
 
     belongs_to :sub_category,
                class_name: 'BxBlockCategories::SubCategory',
                foreign_key: :sub_category_id, optional: true
 
     belongs_to :account, class_name: 'AccountBlock::Account'
-    has_many_attached :media, dependent: :destroy
+    belongs_to :set_location, class_name: "BxBlockAddStory::SetLocation", optional: true
 
     validates_presence_of :body
     validates :media, blob: {
       content_type: IMAGE_CONTENT_TYPES,
       size_range: 1..3.megabytes
     }
+
+    has_many_attached :images, dependent: :destroy
+    has_many_attached :media, dependent: :destroy
 
     def media_url
       media_arr = Array.new
