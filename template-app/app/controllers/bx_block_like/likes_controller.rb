@@ -30,13 +30,17 @@ module BxBlockLike
     end
 
     def destroy
-      like = BxBlockLike::Like.find_by(
-        id: params[:id], like_by_id: current_user.id
-      )
+      # like = BxBlockLike::Like.find_by(
+      #   id: params[:id], like_by_id: current_user.id
+      # ) 
 
-      if like.present?
-        like.destroy
-        render json: {message: "Successfully destroy"},
+      post_like = BxBlockPosts::Post.find_by(id: params[:id])
+
+      if post_like.present?
+        like = post_like.likes.find_by(like_by_id: current_user&.id)
+
+        like.destroy if like.present?
+        render json: {message: "Successfully Dislike Post"},
           status: :ok
       else
         render json: {message: "Not found"},

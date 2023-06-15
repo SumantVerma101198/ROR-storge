@@ -70,4 +70,18 @@ Rails.application.routes.draw do
   namespace :bx_block_add_story do
     resources :set_locations, only: [:index, :create]
   end
+
+  namespace :bx_block_comments do
+    resource :comments
+     get '/display_comments', to:'comments#display_comments'
+    # get '/likes', to:'comments#like_count'
+    # get '/comment_count', to: 'comments#comment_count'
+     post 'reply', to: 'comments#reply'
+     get 'replies', to: 'comments#replies'
+     get 'reply_count', to: 'comments#reply_count'
+  end
+
+  namespace :bx_block_like do
+    resources :likes
+  end
 end
