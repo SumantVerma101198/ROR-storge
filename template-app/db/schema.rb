@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_02_21_191143) do
+ActiveRecord::Schema.define(version: 2023_06_16_104236) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -65,6 +65,9 @@ ActiveRecord::Schema.define(version: 2023_02_21_191143) do
     t.integer "gender"
     t.date "date_of_birth"
     t.integer "age"
+    t.boolean "terms_and_condition", default: false
+    t.string "place"
+    t.text "bio"
     t.index ["is_blacklisted"], name: "index_accounts_on_is_blacklisted"
   end
 
@@ -161,6 +164,17 @@ ActiveRecord::Schema.define(version: 2023_02_21_191143) do
     t.index ["recipient_type", "recipient_id"], name: "index_activities_on_recipient_type_and_recipient_id"
     t.index ["trackable_id", "trackable_type"], name: "index_activities_on_trackable_id_and_trackable_type"
     t.index ["trackable_type", "trackable_id"], name: "index_activities_on_trackable_type_and_trackable_id"
+  end
+
+  create_table "add_stories", force: :cascade do |t|
+    t.text "text"
+    t.string "mention"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.bigint "account_id"
+    t.bigint "set_location_id"
+    t.index ["account_id"], name: "index_add_stories_on_account_id"
+    t.index ["set_location_id"], name: "index_add_stories_on_set_location_id"
   end
 
   create_table "addressables", force: :cascade do |t|
@@ -596,6 +610,16 @@ ActiveRecord::Schema.define(version: 2023_02_21_191143) do
     t.index ["account_id"], name: "index_connections_on_account_id"
   end
 
+  create_table "contacts", force: :cascade do |t|
+    t.string "full_name"
+    t.string "email"
+    t.string "contact_number"
+    t.string "subject"
+    t.text "details"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "content_management_videos", force: :cascade do |t|
     t.integer "attached_item_id"
     t.string "attached_item_type"
@@ -963,6 +987,18 @@ ActiveRecord::Schema.define(version: 2023_02_21_191143) do
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.index ["shipment_id"], name: "index_items_on_shipment_id"
+  end
+
+  create_table "landingpage_contents", force: :cascade do |t|
+    t.string "name"
+    t.text "content"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "landingpage_images", force: :cascade do |t|
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
   end
 
   create_table "language_options_languages", force: :cascade do |t|
@@ -1343,6 +1379,12 @@ ActiveRecord::Schema.define(version: 2023_02_21_191143) do
     t.index ["account_id"], name: "index_seller_accounts_on_account_id"
   end
 
+  create_table "set_locations", force: :cascade do |t|
+    t.string "address"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "settings", force: :cascade do |t|
     t.string "title"
     t.string "name"
@@ -1486,6 +1528,8 @@ ActiveRecord::Schema.define(version: 2023_02_21_191143) do
   add_foreign_key "account_groups_account_groups", "account_groups_groups"
   add_foreign_key "account_groups_account_groups", "accounts"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "add_stories", "accounts"
+  add_foreign_key "add_stories", "set_locations"
   add_foreign_key "addressables", "shipments"
   add_foreign_key "black_list_users", "accounts"
   add_foreign_key "bookmarks", "accounts"
