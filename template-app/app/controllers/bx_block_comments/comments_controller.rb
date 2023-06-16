@@ -3,7 +3,7 @@
 module BxBlockComments
   class CommentsController < ApplicationController
     before_action :current_user
-    before_action :load_comment, only: [:like, :dislike, :show]
+    before_action :load_comment, only: [:like, :dislike, :show, :replies]
     before_action :check_comment_type, only: [:create, :update]
 
     def display_comments
@@ -146,11 +146,11 @@ module BxBlockComments
 
     def replies
       if @comment.replies.present? 
-        @replies = @comment.replies 
+        @replies = @comment.replies rescue nil
         render json: CommentSerializer.new(
-            @comment,
+            @replies,
             meta: {
-              message: CREATEMESSAGE
+              message: "replies list"
             }
           ).serializable_hash, status: :ok
       else
