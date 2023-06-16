@@ -18,6 +18,14 @@ Rails.application.routes.draw do
     resources :landingpage_images
   end
 
+  namespace :bx_block_friendlist do
+    resources :friendships
+  end
+
+  namespace :bx_block_friendlist do
+    resources :friend_requests
+  end
+
   namespace :bx_block_landingpage do
     resources :landingpage_contents
   end
