@@ -20,6 +20,7 @@ Rails.application.routes.draw do
 
   namespace :bx_block_friendlist do
     resources :friendships
+    post "mutual_friends", to: "friendships#mutual_friends"
   end
 
   namespace :bx_block_friendlist do
