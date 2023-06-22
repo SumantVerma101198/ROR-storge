@@ -19,6 +19,7 @@ module BxBlockFriendlist
 
       begin
         receiver_id = params['receiver_id']
+        @receiver_account = AccountBlock::Account.find(params[:receiver_id])
         follow = BxBlockFriendlist::Friendship.find_by(account_id: current_user.id, friend_id: receiver_id)
 
         request_status = FriendRequest.where(sender_id: current_user.id,
@@ -41,16 +42,21 @@ module BxBlockFriendlist
             { message: 'You already follow.' }
           ], success: false }, status: :unprocessable_entity
         end
+        
+        if @receiver_account.is_private
+          receiver_id = params[:receiver_id]
+          status = params[:status]
+          friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
 
-        # sender_id = params[:sender_id]
-        receiver_id = params[:receiver_id]
-        status = params[:status]
-        friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
-
-        if friend_request.save
-          render json: { message: 'Friend request sent.' }
+          if friend_request.save
+            render json: { message: 'Friend request sent.' }
+          else
+            render json: { error: 'Failed to send friend request.' }
+          end
         else
-          render json: { error: 'Failed to send friend request.' }
+          # Create Friendship directly
+          BxBlockFriendlist::Friendship.create(account_id: current_user.id, friend_id: receiver_id, status: 1)
+          render json: { message: 'Friendship created.' }
         end
       rescue Exception => e
         render json: { errors: e.message },
@@ -65,7 +71,6 @@ module BxBlockFriendlist
         request = BxBlockFriendlist::FriendRequest.where(
           '(sender_id = ? or receiver_id = ?)', @current_account.id, @current_account.id
         ).find_by(id: params[:id])
-
         if request.blank?
           return render json: { errors: [
             { Request: 'Not found' }
@@ -77,17 +82,15 @@ module BxBlockFriendlist
             { Request: 'You  already accepted this request' }
           ] }, status: :unprocessable_entity
         end
-
         if request.update(request_params)
-          if request_params[:status] == 1
-
+          if request_params[:status].to_i == 1
             BxBlockFriendlist::Friendship.create(account_id: request.sender_id, friend_id: request.receiver_id,
                                                  status: request.status)
             render json: {
 
               message: 'You are friends now'
             }
-          elsif request_params[:status] == 2
+          elsif request_params[:status].to_i == 2
             request.destroy
             render json: { message: 'Friend request declined.' }
 
