@@ -1,6 +1,8 @@
 module BxBlockChat
   class ChatsController < ApplicationController
     before_action :find_chat, only: [:read_messages]
+    include BuilderJsonWebToken::JsonWebTokenValidation
+    before_action :validate_json_web_token
 
     def index
       chats = current_user.chats
@@ -25,15 +27,15 @@ module BxBlockChat
       end
     end
 
-    def history
-      chat_ids = AccountBlock::Account.find(params[:receiver_id]).chats.pluck(:id)
-      chats = current_user.chats.where(id: chat_ids)
-      if chats.present?
-        render json: ::BxBlockChat::ChatHistorySerializer.new(chats, chat_message_serialization_options).serializable_hash, status: :ok
-      else
-        render json: {message: "They don't have any chat history"}
-      end
-    end
+    # def history
+    #   chat_ids = AccountBlock::Account.find(params[:receiver_id]).chats.pluck(:id)
+    #   chats = current_user.chats.where(id: chat_ids)
+    #   if chats.present?
+    #     render json: ::BxBlockChat::ChatHistorySerializer.new(chats, chat_message_serialization_options).serializable_hash, status: :ok
+    #   else
+    #     render json: {message: "They don't have any chat history"}
+    #   end
+    # end
 
     def read_messages
       @chat.messages&.all&.update(is_mark_read: true)
@@ -68,12 +70,12 @@ module BxBlockChat
       render json: ChatSerializer.new(@chats, serialization_options).serializable_hash, status: :ok
     end
 
-    def search_messages
-      @messages = ChatMessage
-        .where(chat_id: current_user.chat_ids)
-        .where("message ILIKE :search", search: "%#{search_params[:query]}%")
-      render json: ChatMessageSerializer.new(@messages, serialization_options).serializable_hash, status: :ok
-    end
+    # def search_messages
+    #   @messages = ChatMessage
+    #     .where(chat_id: current_user.chat_ids)
+    #     .where("message ILIKE :search", search: "%#{search_params[:query]}%")
+    #   render json: ChatMessageSerializer.new(@messages, serialization_options).serializable_hash, status: :ok
+    # end
 
     private
 
