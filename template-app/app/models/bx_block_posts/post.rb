@@ -17,7 +17,8 @@ module BxBlockPosts
     belongs_to :set_location, class_name: "BxBlockAddStory::SetLocation", optional: true
 
     has_many_attached :media, dependent: :destroy
-     has_many :comments, class_name: 'BxBlockComments::Comment', foreign_key: 'commentable_id', dependent: :destroy
+    has_many :comments, class_name: 'BxBlockComments::Comment', foreign_key: 'commentable_id', dependent: :destroy
+    has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
 
 
     validates_presence_of :body

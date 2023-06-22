@@ -99,4 +99,9 @@ Rails.application.routes.draw do
   namespace :bx_block_like do
     resources :likes
   end
+
+  namespace :bx_block_posts do 
+    resources :report
+    get 'report_post', to: 'report#report_post'
+  end
 end
