@@ -2,7 +2,7 @@ module BxBlockChat
   class ChatMessageSerializer < BuilderBase::BaseSerializer
     include FastJsonapi::ObjectSerializer
 
-    attributes :id, :message, :account_id, :chat_id, :created_at, :updated_at, :is_mark_read
+    attributes :id, :message, :account_id, :chat_id, :created_at, :updated_at, :is_mark_read, :mute
 
     attribute :attachments do |object, params|
       host = params[:host] || ""

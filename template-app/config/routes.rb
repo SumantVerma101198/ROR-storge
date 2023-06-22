@@ -70,4 +70,19 @@ Rails.application.routes.draw do
   namespace :bx_block_add_story do
     resources :set_locations, only: [:index, :create]
   end
+
+  # ----------------Chat Inbox(chats)-------------
+  namespace :bx_block_chat do
+    resources :chats
+    get '/search', to: 'chats#search'
+    resources :messages
+  end
+  get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'
+  get '/read_particular_message/:id', to: 'bx_block_chat/messages#read_particular_message'
+  get '/mute_user/:id', to: 'bx_block_chat/messages#mute_user'
+
+  patch '/read_messages', to: 'bx_block_chat/chats#read_messages'
+
+  post '/add', to: 'bx_block_chat/chats/add_user#add'
+  get '/add_user', to: 'bx_block_chat/chats/add_user#index'
 end
