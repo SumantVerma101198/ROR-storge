@@ -18,6 +18,15 @@ Rails.application.routes.draw do
     resources :landingpage_images
   end
 
+  namespace :bx_block_friendlist do
+    resources :friendships
+    post "mutual_friends", to: "friendships#mutual_friends"
+  end
+
+  namespace :bx_block_friendlist do
+    resources :friend_requests
+  end
+
   namespace :bx_block_landingpage do
     resources :landingpage_contents
   end
@@ -85,4 +94,12 @@ Rails.application.routes.draw do
 
   post '/add', to: 'bx_block_chat/chats/add_user#add'
   get '/add_user', to: 'bx_block_chat/chats/add_user#index'
+  # ----------------Activity feed (add story)---------
+  namespace :bx_block_add_story do
+    resources :add_stories, only: [:index, :create, :show, :destroy, :update]
+  end
+
+  namespace :bx_block_add_story do
+    resources :set_locations, only: [:index, :create]
+  end
 end

@@ -5,5 +5,6 @@ FactoryBot.define do
     email { Faker::Internet.free_email }
     password { 'Test@123' }
     terms_and_condition { true }
+    is_private { true }
   end
 end

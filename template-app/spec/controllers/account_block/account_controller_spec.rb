@@ -2,19 +2,19 @@ require 'rails_helper'
 require 'helpers/account_helper'
 
 RSpec.describe AccountBlock::AccountsController, type: :controller do
-
   let(:account) { FactoryBot.create(:email_account) }
   let(:account) { FactoryBot.create(:email_account, activated: true) }
 
-  describe "#index" do
+  describe '#index' do
     it 'will return list of purchase orders' do
-      account = AccountBlock::EmailAccount.create(email: Faker::Internet.email, password: "123456", terms_and_condition: true)
+      account = AccountBlock::EmailAccount.create(email: Faker::Internet.email, password: '123456',
+                                                  terms_and_condition: true)
       get :index
       expect(response).to have_http_status(200)
     end
 
     it 'will not return list of purchase orders' do
-      account = AccountBlock::EmailAccount.create(email: Faker::Internet.email, password: "123456")
+      account = AccountBlock::EmailAccount.create(email: Faker::Internet.email, password: '123456')
       get :index
       expect(response).to have_http_status(200)
     end
@@ -31,7 +31,8 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
               email: Faker::Internet.email,
               password: '123456',
               activated: true,
-              terms_and_condition: true
+              terms_and_condition: true,
+              is_private: true
             }
           }
         }
@@ -43,7 +44,7 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
 
     context 'email exist' do
       it 'when email is already taken' do
-        params = { data: { attributes: { user_name: "test", email: account.email }}}
+        params = { data: { attributes: { user_name: 'test', email: account.email } } }
         post :create, params: params
         expect(response).to have_http_status :unprocessable_entity
       end
@@ -51,14 +52,15 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
 
     context 'phone number exist' do
       it 'when phone number is already taken' do
-        params = { data: { attributes: { email: Faker::Internet.email, full_phone_number: account.full_phone_number, password:"Xyz123!abc" }}}
+        params = { data: { attributes: { email: Faker::Internet.email, full_phone_number: account.full_phone_number,
+                                         password: 'Xyz123!abc' } } }
         post :create, params: params
         expect(response).to have_http_status :unprocessable_entity
       end
     end
   end
 
-  describe "#search" do
+  describe '#search' do
     it 'will return all search user list' do
       get :search, params: { query: { first_name: account.first_name } }
       expect(response).to have_http_status :ok
@@ -116,7 +118,7 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
     context 'when the account exists' do
       it 'returns the serialized account with status :ok' do
         allow(AccountBlock::Account).to receive(:find).and_return(account)
-        put :change_phone_number, params: {id: account.id,full_phone_number: account.full_phone_number }
+        put :change_phone_number, params: { id: account.id, full_phone_number: account.full_phone_number }
         expect(response).to have_http_status(200)
       end
     end
@@ -125,14 +127,11 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
   describe '#change email' do
     let(:account) { FactoryBot.create(:account) }
 
-    context ' will update  valid email '  do
+    context ' will update  valid email ' do
       it 'updates  the email of an account'   do
-        put :change_email_address, params: { id:account.id,email:account.email }
+        put :change_email_address, params: { id: account.id, email: account.email }
         expect(response).to have_http_status(200)
       end
     end
   end
 end
-
-
-

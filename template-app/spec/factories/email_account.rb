@@ -7,6 +7,7 @@ FactoryBot.define do
     password {"Ram@123"}
     activated {true}
     terms_and_condition {true}
+    is_private {true}
   end
 
   factory :account_1, class: 'AccountBlock::Account' do
@@ -16,6 +17,7 @@ FactoryBot.define do
     password {"John@123"}
     activated {true}
     terms_and_condition {true}
+    is_private {true}
   end
 
   factory :email_account, class: 'AccountBlock::EmailAccount' do
@@ -25,5 +27,6 @@ FactoryBot.define do
     password {"John@123"}
     activated {true}
     terms_and_condition {true}
+    is_private {true}
   end
 end

@@ -1,0 +1,137 @@
+module BxBlockFriendlist
+  class FriendRequestsController < ApplicationController
+    include BuilderJsonWebToken::JsonWebTokenValidation
+    before_action :current_user
+    before_action :set_friend_request, except: %i[index create]
+    before_action :load_account
+
+    def index
+      @incoming_requests = FriendRequest.where(receiver: current_user)
+      @outgoing_requests = FriendRequest.where(sender: current_user)
+      render json: {
+        incoming_requests: @incoming_requests,
+        outgoing_requests: @outgoing_requests
+      }
+    end
+
+    def create
+      return if @current_account.nil?
+
+      begin
+        receiver_id = params['receiver_id']
+        @receiver_account = AccountBlock::Account.find(params[:receiver_id])
+        follow = BxBlockFriendlist::Friendship.find_by(account_id: current_user.id, friend_id: receiver_id)
+
+        request_status = FriendRequest.where(sender_id: current_user.id,
+                                             receiver_id: params[:receiver_id]).pluck(:status)
+
+        if current_user.id == receiver_id.to_i
+          return render json: { errors: [
+            { message: 'You cannot follow yourself.' }
+          ], success: false }, status: :unprocessable_entity
+        end
+
+        if request_status.present? && !follow.present?
+          return render json: { errors: [
+            { message: 'You already requested.' }
+          ], success: false }, status: :unprocessable_entity
+        end
+
+        if follow.present?
+          return render json: { errors: [
+            { message: 'You already follow.' }
+          ], success: false }, status: :unprocessable_entity
+        end
+        
+        if @receiver_account.is_private
+          receiver_id = params[:receiver_id]
+          status = params[:status]
+          friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
+
+          if friend_request.save
+            render json: { message: 'Friend request sent.' }
+          else
+            render json: { error: 'Failed to send friend request.' }
+          end
+        else
+          # Create Friendship directly
+          BxBlockFriendlist::Friendship.create(account_id: current_user.id, friend_id: receiver_id, status: 1)
+          render json: { message: 'Friendship created.' }
+        end
+      rescue Exception => e
+        render json: { errors: e.message },
+               status: :unprocessable_entity
+      end
+    end
+
+    def update
+      return if @current_account.nil?
+
+      begin
+        request = BxBlockFriendlist::FriendRequest.where(
+          '(sender_id = ? or receiver_id = ?)', @current_account.id, @current_account.id
+        ).find_by(id: params[:id])
+        if request.blank?
+          return render json: { errors: [
+            { Request: 'Not found' }
+          ] }, status: :not_found
+        end
+
+        if request.status == '1'
+          return render json: { errors: [
+            { Request: 'You  already accepted this request' }
+          ] }, status: :unprocessable_entity
+        end
+        if request.update(request_params)
+          if request_params[:status].to_i == 1
+            BxBlockFriendlist::Friendship.create(account_id: request.sender_id, friend_id: request.receiver_id,
+                                                 status: request.status)
+            render json: {
+
+              message: 'You are friends now'
+            }
+          elsif request_params[:status].to_i == 2
+            request.destroy
+            render json: { message: 'Friend request declined.' }
+
+          end
+        else
+          render json: { errors: format_activerecord_errors(request.errors) },
+                 status: :unprocessable_entity
+        end
+      rescue Exception => e
+        render json: { errors: e.message },
+               status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      if @friend_request.destroy
+        render json: { message: 'Friend request declined.' }
+      else
+        render json: { error: 'Failed to decline friend request.' }
+      end
+    end
+
+    private
+
+    def request_params
+      params.require(:friend_request).permit \
+        :status, :account_id
+    end
+
+    def set_friend_request
+      @friend_request = FriendRequest.find(params[:id])
+    end
+
+    def load_account
+      @current_account = AccountBlock::Account.find_by(id: @token.id)
+
+      if @current_account.nil?
+        render json: {
+          message: "Account with id #{@token.id} doesn't exist"
+        }, status: :not_found
+      end
+    end
+  end
+end
