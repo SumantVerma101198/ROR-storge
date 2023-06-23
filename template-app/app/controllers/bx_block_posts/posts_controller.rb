@@ -3,9 +3,9 @@ module BxBlockPosts
 
     include BuilderJsonWebToken::JsonWebTokenValidation
 
-    before_action :validate_json_web_token
-    before_action :check_image_video_formate, only: [:create, :update]
-    before_action :check_account_activated
+    skip_before_action :validate_json_web_token
+    # before_action :check_image_video_formate, only: [:create, :update]
+    # before_action :check_account_activated
 
     def index
       posts = BxBlockPosts::Post.all
@@ -18,16 +18,12 @@ module BxBlockPosts
     end
 
     def create
-      service = BxBlockPosts::Create.new(current_user, post_params)
-      new_post = service.execute
-      if new_post.persisted?
-        new_post.upload_post_images(params[:data][:attributes][:images]) if params[:data][:attributes][:images].present?
-
-        render json: PostSerializer.new(new_post).serializable_hash,
-               status: :ok
+      post = BxBlockPosts::Post.new(post_params)
+      if post.save
+        render json: PostSerializer.new(post).serializable_hash,
+        status: :ok
       else
-        render json: ErrorSerializer.new(new_post).serializable_hash,
-               status: :unprocessable_entity
+        render json: { error: post.errors.full_messages }, status: :unprocessable_entity
       end
     end
 
@@ -42,48 +38,34 @@ module BxBlockPosts
     end
 
     def update
-      post = BxBlockPosts::Post.find_by(id: params[:id], account_id: current_user.id)
-
-      return render json: {errors: [
-          {Post: 'Not found'},
-        ]}, status: :not_found if post.blank?
-
-      post = BxBlockPosts::Update.new(post, post_params).execute
-
-      if post.persisted?
-        post.upload_post_images(params[:data][:attributes][:images]) if params[:data][:attributes][:images].present?
-        render json: PostSerializer.new(post, params: {current_user: current_user}).serializable_hash
+      post = BxBlockPosts::Post.find(params[:id])
+      if post.update(post_params)
+        render json: { message: 'Post succesfully updated' }
       else
-        render json: {errors: format_activerecord_errors(post.errors)},
-            status: :unprocessable_entity
+        render json: { message: 'Post not updated' }
       end
     end
 
-    def search
-      @posts = Post.where('description ILIKE :search', search: "%#{search_params[:query]}%")
-      render json: PostSerializer.new(@posts, params: {current_user: current_user}).serializable_hash, status: :ok
-    end
+    # def search
+    #   @posts = Post.where('description ILIKE :search', search: "%#{search_params[:query]}%")
+    #   render json: PostSerializer.new(@posts, params: {current_user: current_user}).serializable_hash, status: :ok
+    # end
 
     def destroy
-      post = BxBlockPosts::Post.find_by(id: params[:id], account_id: current_user.id)
-      return if post.nil?
+      post = BxBlockPosts::Post.find_by(id: params[:id])
       if post.destroy
         render json: {message: "Post deleted succesfully!"}, status: :ok
       else
-        render json: ErrorSerializer.new(post).serializable_hash,
-               status: :unprocessable_entity
+        render json: { message: "Post not deleted!" }, status: :unprocessable_entity
       end
     end
 
     private
 
     def post_params
-      params.require(:data)[:attributes].permit(
-        :name, :description, :body, :category_id, :location,
-        tag_list: [],
-        images: [],
-        location_attributes: [:id, :address, :_destroy]
-      )
+      params.require(:data)
+            .require(:attributes)
+            .permit(:body, :mention, :account_id, :set_location_id, images: [])
     end
 
     def search_params

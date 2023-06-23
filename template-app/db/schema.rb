@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_06_16_104236) do
+ActiveRecord::Schema.define(version: 2023_06_13_104006) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -1218,15 +1218,13 @@ ActiveRecord::Schema.define(version: 2023_06_16_104236) do
   end
 
   create_table "posts", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "description"
-    t.bigint "category_id", null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
     t.text "body"
-    t.string "location"
     t.integer "account_id"
-    t.index ["category_id"], name: "index_posts_on_category_id"
+    t.string "mention"
+    t.bigint "set_location_id"
+    t.index ["set_location_id"], name: "index_posts_on_set_location_id"
   end
 
   create_table "preferences", force: :cascade do |t|
@@ -1573,7 +1571,7 @@ ActiveRecord::Schema.define(version: 2023_06_16_104236) do
   add_foreign_key "order_transactions", "accounts"
   add_foreign_key "order_transactions", "order_management_orders"
   add_foreign_key "pickups", "shipments"
-  add_foreign_key "posts", "categories"
+  add_foreign_key "posts", "set_locations"
   add_foreign_key "push_notifications", "accounts"
   add_foreign_key "seller_accounts", "accounts"
   add_foreign_key "shipment_values", "shipments"
