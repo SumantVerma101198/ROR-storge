@@ -17,7 +17,7 @@ RSpec.describe BxBlockFriendlist::FriendRequestsController, type: :controller do
   # let(:current_account) { create(:account) } # Assuming you have an Account factory set up
 
   describe 'GET #index' do
-    it 'returns incoming and outgoing friend requests' do
+    it 'returns incoming and outgoing  friend requests' do
       request.headers.merge!({ token: @token })
       post :create, format: :json, params: { friend_request: { receiver_id: @account2.id } }
       get :index, format: :json
