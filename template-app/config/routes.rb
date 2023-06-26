@@ -84,6 +84,8 @@ Rails.application.routes.draw do
   # ------------------Post creations----------
   namespace :bx_block_posts do
     resources :posts
+    resources :report
+    get 'report_post', to: 'report#report_post'
   end
 
   namespace :bx_block_comments do
@@ -100,8 +102,4 @@ Rails.application.routes.draw do
     resources :likes
   end
 
-  namespace :bx_block_posts do 
-    resources :report
-    get 'report_post', to: 'report#report_post'
-  end
 end
