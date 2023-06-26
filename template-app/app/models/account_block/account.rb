@@ -5,6 +5,7 @@ module AccountBlock
     self.table_name = :accounts
 
     include Wisper::Publisher
+    has_many :messages, class_name: "BxBlockChat::ChatMessage"
 
     has_many :friendships, class_name: "BxBlockFriendlist::Friendship"
     has_many :friends, through: :friendships, class_name: "AccountBlock::Account", source: :friend

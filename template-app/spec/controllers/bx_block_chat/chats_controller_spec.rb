@@ -1,12 +1,11 @@
 # require 'rails_helper'
 # RSpec.describe BxBlockChat::ChatsController, type: :controller do
 
-  
-#   before(:each) do
-#     @user = FactoryBot.create(:account)
-#     @token = BuilderJsonWebToken.encode(@user.id)
-#     @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
-#   end
+  before(:each) do
+    @user = FactoryBot.create(:account)
+    @token = BuilderJsonWebToken.encode(@user.id)
+    @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
+  end
 
 #   describe "#index" do
 #     it "show all chat rooms" do

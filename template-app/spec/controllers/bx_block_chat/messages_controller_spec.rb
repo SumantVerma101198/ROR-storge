@@ -1,6 +1,7 @@
 # require 'rails_helper'
 # RSpec.describe BxBlockChat::MessagesController, type: :controller do
 
+<<<<<<< HEAD
   
 #   before(:each) do
 #     @user = FactoryBot.create(:account)
@@ -9,6 +10,15 @@
 #     @message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, message: "hello")
 #     @message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, message: "hello world")
 #   end
+=======
+  before(:each) do
+    @user = FactoryBot.create(:account)
+    @token = BuilderJsonWebToken.encode(@user.id)
+    @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
+    @message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, message: "hello")
+    @message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, message: "hello world")
+  end
+>>>>>>> [1301046] group chat functionality
 
 #   describe '#index' do
 #     context 'when chat exists' do
@@ -19,12 +29,12 @@
 #     end
 #   end
 
-#   describe '#mute user' do
-#     it 'mute a user' do
-#       get :mute_user, params: { token: @token, id: @message.id }
-#       expect(response).to have_http_status(200)
-#     end
-#   end
+  describe '#mute_notification' do
+    it 'mute a notification' do
+      get :mute_notification, params: { token: @token, id: @message.id }
+      expect(response).to have_http_status(200)
+    end
+  end
 
 #   describe '#all_unread_messages' do
 #     it 'getting all unread messages' do
@@ -65,3 +75,4 @@
 #     end
 #   end
 # end
+s
