@@ -8,18 +8,19 @@ describe BxBlockComments::CommentsController, :type => :controller do
     @post = FactoryBot.create(:post)
     @comment = FactoryBot.create(:comment)
   end
-
+ 
+ TYPE = "BxBlockPosts::Post"
 
   describe '/bx_block_comments/comments/:id' do
     it 'should update comment' do
         request.headers.merge! ({ token: @token })
-      patch :update, format: :json, params: { comment: "good", commentable_type: "BxBlockPosts::Post", id: @comment.id }
+      patch :update, format: :json, params: { comment: "good", commentable_type: TYPE, id: @comment.id }
       expect(response).to have_http_status(:ok)
     end
 
 it 'should not update comment' do
   request.headers.merge! ({ token: @token })
-  patch :update, format: :json, params: { comment: "good", commentable_type: "BxBlockPosts::Post" }
+  patch :update, format: :json, params: { comment: "good", commentable_type: TYPE }
   expect(response).to have_http_status(:unprocessable_entity)
 end
 
@@ -40,13 +41,13 @@ end
   describe '/bx_block_comment/reply' do
     it 'should create reply comment' do
       request.headers.merge! ({ token: @token })
-      post :reply, format: :json, params: { comment: "nice", commentable_type: "BxBlockPosts::Post", parent_id: @comment.id, commentable_id: @post.id }
+      post :reply, format: :json, params: { comment: "nice", commentable_type: TYPE, parent_id: @comment.id, commentable_id: @post.id }
       expect(response).to have_http_status(:created)
     end
 
 it 'should not create reply comment' do
   request.headers.merge! ({ token: @token })
-  post :reply, format: :json, params: { comment: "nice", commentable_type: "BxBlockPosts::Post", parent_id: 1}
+  post :reply, format: :json, params: { comment: "nice", commentable_type: TYPE, parent_id: 1}
   expect(response).to have_http_status(:unprocessable_entity)
 end
   end
@@ -71,7 +72,7 @@ end
 
     it 'should able to create a comment' do
         request.headers.merge! ({ token: @token })
-      post :create, format: :json, params: { comment: "nice", commentable_type: "BxBlockPosts::Post", commentable_id: @post.id}
+      post :create, format: :json, params: { comment: "nice", commentable_type: TYPE, commentable_id: @post.id}
       expect(response).to have_http_status(:created)
     end
 
@@ -83,7 +84,7 @@ end
    
     it 'should not create comment' do
       request.headers.merge! ({ token: @token })
-      post :create, format: :json, params: {  commentable_type: "BxBlockPosts::Post", commentable_id: 10 }
+      post :create, format: :json, params: {  commentable_type: TYPE, commentable_id: 10 }
       expect(response).to have_http_status(:unprocessable_entity)
     end
 end
