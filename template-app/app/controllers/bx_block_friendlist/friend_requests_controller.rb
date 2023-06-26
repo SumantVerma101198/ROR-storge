@@ -46,9 +46,10 @@ module BxBlockFriendlist
         if @receiver_account.is_private
           receiver_id = params[:receiver_id]
           status = params[:status]
-          friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
-
-          if friend_request.save
+          @friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
+             byebug
+          if @friend_request.save
+            push_notification
             render json: { message: 'Friend request sent.' }
           else
             render json: { error: 'Failed to send friend request.' }
@@ -114,6 +115,14 @@ module BxBlockFriendlist
     end
 
     private
+     def push_notification
+      byebug
+      push_notification = BxBlockPushNotifications::PushNotification.create( push_notificable_id: @friend_request.id,
+        push_notificable_type: @friend_request.class.name,
+        account_id: @friend_request.sender_id,
+        remarks: "#{current_user.user_name} started following you"
+      ) 
+    end
 
     def request_params
       params.require(:friend_request).permit \
