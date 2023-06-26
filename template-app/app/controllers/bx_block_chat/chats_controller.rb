@@ -37,12 +37,12 @@ module BxBlockChat
     #   end
     # end
 
-    def read_messages
-      @chat.messages&.all&.update(is_mark_read: true)
-      render json: ::BxBlockChat::ChatSerializer.new(@chat, serialization_options).serializable_hash, status: :ok
-    rescue => e
-      render json: {error: e}
-    end
+    # def read_messages
+    #   @chat.messages&.all&.update(is_mark_read: true)
+    #   render json: ::BxBlockChat::ChatSerializer.new(@chat, serialization_options).serializable_hash, status: :ok
+    # rescue => e
+    #   render json: {error: e}
+    # end
 
     def update
       chat = Chat.find(params[:id])

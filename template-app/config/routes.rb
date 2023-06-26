@@ -94,7 +94,6 @@ Rails.application.routes.draw do
   get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'
   get '/read_particular_message/:id', to: 'bx_block_chat/messages#read_particular_message'
   get '/mute_notification/:id', to: 'bx_block_chat/messages#mute_notification'
-
   # ------------------Post creations----------
   namespace :bx_block_posts do
     resources :posts
@@ -112,7 +111,7 @@ Rails.application.routes.draw do
      get 'reply_count', to: 'comments#reply_count'
     post '/add', to: 'bx_block_chat/chats/add_user#add'
    get '/add_user', to: 'bx_block_chat/chats/add_user#index'
-
+  end
   # ----------------Activity feed (add story)---------
   namespace :bx_block_add_story do
     resources :add_stories, only: [:index, :create, :show, :destroy, :update]
