@@ -3,11 +3,10 @@
 module BxBlockComments
   class CommentsController < ApplicationController
     before_action :current_user
-    before_action :load_comment, only: %i[like dislike show]
+    before_action :load_comment, only: [:like, :dislike, :show]
     before_action :check_comment_type, only: [:create, :update]
 
-    def index
-      authorize BxBlockComments::Comment
+    def display_comments
       condition = get_search_condition
       comments = Comment.where(condition)
       if comments.present?
@@ -124,10 +123,50 @@ module BxBlockComments
       end
     end
 
+
+    def reply
+      begin
+        @comment = Comment.new(comment_params)
+        @comment.account_id = current_user.id
+        @comment.parent_id = params[:parent_id]
+        comment = @comment
+        if comment.save
+          render json: CommentSerializer.new(
+            @comment,
+            meta: {
+              message: "reply created"
+            }
+          ).serializable_hash, status: :created
+        else
+          render json: { errors: format_activerecord_errors(@comment.errors) },
+                 status: :unprocessable_entity
+        end
+      end
+    end
+
+    def replies
+      if @comment.replies.present? 
+        @replies = @comment.replies 
+        render json: CommentSerializer.new(
+            @comment,
+            meta: {
+              message: CREATEMESSAGE
+            }
+          ).serializable_hash, status: :ok
+      else
+        render json: {message: 'no replies'}
+      end
+    end
+
+    def reply_count
+      @replies = @comment.replies.count rescue 0
+      render json:{ count: @replies }, status: :ok
+    end
+
     private
 
     def comment_params
-      params.require(:comment).permit(:commentable_id, :commentable_type, :comment)
+      params.require(:comment).permit(:commentable_id, :commentable_type, :comment, :parent_id)
     end
 
     def check_comment_type

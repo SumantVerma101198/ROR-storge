@@ -13,7 +13,12 @@ module BxBlockPosts
                foreign_key: :sub_category_id, optional: true
 
     belongs_to :account, class_name: 'AccountBlock::Account'
+
     belongs_to :set_location, class_name: "BxBlockAddStory::SetLocation", optional: true
+
+    has_many_attached :media, dependent: :destroy
+     has_many :comments, class_name: 'BxBlockComments::Comment', foreign_key: 'commentable_id', dependent: :destroy
+
 
     validates_presence_of :body
     validates :media, blob: {
