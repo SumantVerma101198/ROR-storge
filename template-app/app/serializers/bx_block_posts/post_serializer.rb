@@ -16,6 +16,10 @@ module BxBlockPosts
       object.class.name
     end
 
+    attribute :reason do |object|
+      object.reports[0].reason rescue nil
+    end
+
     attribute :images do |object, params|
       host = params[:host] || ''
 
@@ -30,6 +34,7 @@ module BxBlockPosts
         }
       end
     end
+
 
 
     attributes :post_likes_count do |post|

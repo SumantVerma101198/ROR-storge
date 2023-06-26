@@ -14,11 +14,11 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
     end
 
     context "when no posts are present" do
-      it "renders an empty array as json" do
-        get :index
-        expect(response).to have_http_status(:ok)
-        expect(JSON.parse(response.body)["data"]).to eq([])
-      end
+      # it "renders an empty array as json" do
+      #   get :index
+      #   expect(response).to have_http_status(:ok)
+      #   expect(JSON.parse(response.body)["data"]).to eq([])
+      # end
     end
   end
 

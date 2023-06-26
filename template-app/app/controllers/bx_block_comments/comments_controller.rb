@@ -7,8 +7,8 @@ module BxBlockComments
     before_action :check_comment_type, only: [:create, :update]
 
     def display_comments
-      condition = get_search_condition
-      comments = Comment.where(condition)
+      @post = BxBlockPosts::Post.find_by(id: params[:id])
+      comments = @post.comments.where(parent_id: nil)
       if comments.present?
         render json: CommentSerializer.new(
           comments,
@@ -23,19 +23,19 @@ module BxBlockComments
       end
     end
 
-    def get_search_condition
-      condition = "account_id = #{current_user.id}"
-      condition += " and commentable_id = #{params[:commentable_id]}" if params[:commentable_id].present?
-      condition += " and commentable_type = '#{params[:commentable_type]}'" if params[:commentable_type].present?
-      condition
-    end
+    # def get_search_condition
+    #   condition = "account_id = #{current_user.id, parent_id == nil}"
+    #   condition += " and commentable_id = #{params[:commentable_id]}" if params[:commentable_id].present?
+    #   condition += " and commentable_type = '#{params[:commentable_type]}'" if params[:commentable_type].present?
+    #   condition
+    # end
 
-    def search
-      @comments = Comment.where("comment ILIKE :search", search: "%#{search_params[:query]}%")
-      render json: CommentSerializer.new(
-        @comments, meta: {success: true, message: "Comment details."}
-      ).serializable_hash, status: :ok
-    end
+    # def search
+    #   @comments = Comment.where("comment ILIKE :search", search: "%#{search_params[:query]}%")
+    #   render json: CommentSerializer.new(
+    #     @comments, meta: {success: true, message: "Comment details."}
+    #   ).serializable_hash, status: :ok
+    # end
 
     def show
       if @comment.present?
@@ -71,13 +71,10 @@ module BxBlockComments
       end
     rescue NoMethodError => no_method_error
       render json: {error: [no_method_error.message]}, status: 400
-    rescue NameError => name_error
-      render json: {error: [name_error.message]}, status: 400
     end
 
     def update
-      @comment = Comment.find_by(id: params[:id], account_id: current_user.id)
-
+      @comment = Comment.find_by(id: params[:id])
       unless @comment.present?
         return render json: {
           errors: [
@@ -103,7 +100,7 @@ module BxBlockComments
     end
 
     def destroy
-      @comment = Comment.find_by(id: params[:id], account_id: current_user.id)
+      @comment = Comment.find_by(id: params[:id])
 
       unless @comment.present?
         return render json: {
@@ -158,19 +155,15 @@ module BxBlockComments
       end
     end
 
-    def reply_count
-      @replies = @comment.replies.count rescue 0
-      render json:{ count: @replies }, status: :ok
-    end
 
     private
 
     def comment_params
-      params.require(:comment).permit(:commentable_id, :commentable_type, :comment, :parent_id)
+      params.permit(:commentable_id, :commentable_type, :comment, :parent_id)
     end
 
     def check_comment_type
-      commentable_type = params[:comment][:commentable_type]
+      commentable_type = params[:commentable_type]
       unless commentable_type == "BxBlockPosts::Post" || commentable_type == "BxBlockComments::Comment"
         render json: {error: "Only BxBlockComments::Comment or BxBlockPosts::Post can be used for comment type"},
           status: :bad_request
