@@ -5,7 +5,7 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
     @user = FactoryBot.create(:account)
     @token = BuilderJsonWebToken.encode(@user.id)
     @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
-    @message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, message: "hello")
+    @message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, message: "new message")
     @message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, message: "hello world")
     @read_message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, mute: true, message: "Message already read.")
   end
@@ -106,7 +106,7 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
 
   describe "#create_message_one_to_one" do
     it "will create message between two users" do
-      post :create_message_one_to_one, params: { token: @token, account_id: @user.id ,data: { attributes: { chat_id: @chat_room.id, message: "Good Morning", is_mark_read: false  } } }
+      post :create_message_one_to_one, params: { token: @token, account_id: @user.id ,data: { attributes: { chat_id: @chat_room.id, message: "Hye, veryone", is_mark_read: false  } } }
       expect(response).to have_http_status(200)
     end
   end
@@ -120,7 +120,7 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
 
   describe "#delete_message_one_to_one" do
     it "when message is not present" do
-      delete :delete_message_one_to_one, params: { token: @token, account_id: @user.id ,data: { attributes: { chat_id: @chat_room.id, message: "Good Morning", is_mark_read: false  } } }
+      delete :delete_message_one_to_one, params: { token: @token, account_id: @user.id ,data: { attributes: { chat_id: @chat_room.id, message: "hello afternoon, people", is_mark_read: false  } } }
       expect(response).to have_http_status(200)
     end
 

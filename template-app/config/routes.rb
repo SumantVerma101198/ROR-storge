@@ -71,6 +71,7 @@ Rails.application.routes.draw do
   namespace :bx_block_contact do
     resources :contact, only: %i[index create show destroy update]
   end
+
   # ----------------Activity feed (add story)---------
   namespace :bx_block_add_story do
     resources :add_stories, only: [:index, :create, :show, :destroy, :update]
@@ -94,6 +95,12 @@ Rails.application.routes.draw do
   get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'
   get '/read_particular_message/:id', to: 'bx_block_chat/messages#read_particular_message'
   get '/mute_notification/:id', to: 'bx_block_chat/messages#mute_notification'
+
+  patch '/read_messages', to: 'bx_block_chat/chats#read_messages'
+
+  post '/add', to: 'bx_block_chat/chats/add_user#add'
+  get '/add_user', to: 'bx_block_chat/chats/add_user#index'
+
   # ------------------Post creations----------
   namespace :bx_block_posts do
     resources :posts
@@ -109,8 +116,6 @@ Rails.application.routes.draw do
      post 'reply', to: 'comments#reply'
      get 'replies', to: 'comments#replies'
      get 'reply_count', to: 'comments#reply_count'
-    post '/add', to: 'bx_block_chat/chats/add_user#add'
-   get '/add_user', to: 'bx_block_chat/chats/add_user#index'
   end
   # ----------------Activity feed (add story)---------
   namespace :bx_block_add_story do
@@ -120,5 +125,4 @@ Rails.application.routes.draw do
   namespace :bx_block_like do
     resources :likes
   end
-
 end

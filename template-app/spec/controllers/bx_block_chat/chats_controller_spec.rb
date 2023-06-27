@@ -9,7 +9,7 @@ RSpec.describe BxBlockChat::ChatsController, type: :controller do
 
   describe "#index" do
     it "show all chat rooms" do
-      get :index, params:{ token: @token}
+      get :index, params: { token: @token}
       expect(response).to have_http_status :ok
     end
   end
@@ -39,5 +39,16 @@ RSpec.describe BxBlockChat::ChatsController, type: :controller do
     end
   end
 
-  
+  describe "#read_messages" do
+    context 'update messages' do
+      let!(:user) {create(:account)}
+      let!(:chat_room) { BxBlockChat::Chat.create(name: "Support Group", chat_type: 1) }
+      let!(:message) { BxBlockChat::ChatMessage.create(account_id: user.id, message: "hye", is_mark_read: false, chat_id: chat_room.id) }
+      it 'will read all messages' do
+        patch :read_messages, params: { token: @token, id: chat_room.id }
+        message.reload
+        expect(response).to have_http_status(200)
+      end
+    end
+  end
 end

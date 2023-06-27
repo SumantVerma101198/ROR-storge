@@ -20,7 +20,7 @@ module BxBlockChat
     def create
       chat_room = current_user.chats.find_by_id(params[:data][:attributes][:chat_id])
       unless chat_room
-        render json: {message: "Chat room is not valid or no longer exists"} and return
+        render json: { message: "Chat room is not valid or no longer exists" } and return
       end
       message = chat_room.messages.new(message_params)
       message.account_id = current_user.id
@@ -106,7 +106,7 @@ module BxBlockChat
       message = current_user.messages.find_by(id: params[:data][:attributes][:id])
 
       unless message
-        render json: { message: "Message is not valid or no longer exists" } and return
+        render json: { message: "Message is not valid" } and return
       end
 
       if message.destroy
@@ -120,7 +120,7 @@ module BxBlockChat
       message = current_user.messages.find_by(id: params[:data][:attributes][:id])
 
       unless message
-        render json: { message: "Message is not valid or no longer exists" } and return
+        render json: { message: "Message is no longer exists" } and return
       end
 
       if message.is_mark_read == true
@@ -135,7 +135,7 @@ module BxBlockChat
       message = current_user.messages.find_by(id: params[:data][:attributes][:id])
 
       unless message
-        render json: { message: "Message is not valid or no longer exists" } and return
+        render json: { message: "Sorry message is not valid or no longer exists" } and return
       end
 
       if message.mute == true
