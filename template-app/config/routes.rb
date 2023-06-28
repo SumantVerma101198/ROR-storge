@@ -101,6 +101,10 @@ Rails.application.routes.draw do
   post '/add', to: 'bx_block_chat/chats/add_user#add'
   get '/add_user', to: 'bx_block_chat/chats/add_user#index'
 
+  namespace :bx_block_push_notifications do
+    resources :push_notifications
+  end
+
   # ------------------Post creations----------
   namespace :bx_block_posts do
     resources :posts
