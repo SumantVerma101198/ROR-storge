@@ -9,7 +9,10 @@ module BxBlockSettings
       end
       if @event.save
       	@event.accounts << invited_accounts
-      	render json: {message: "Event created successfully."}
+      	render json: EventSerializer.new(
+      		@event,
+          {params: {current_user: current_user}, meta: {message: "Event created successfully."}}
+        ).serializable_hash, status: :ok
       else
       	render json: {message: "failed"}, status: :unprocessable_entity
       end

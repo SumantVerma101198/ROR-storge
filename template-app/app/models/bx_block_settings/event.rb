@@ -4,9 +4,9 @@ module BxBlockSettings
      has_many :invitations, class_name: 'BxBlockSettings::Invitation', foreign_key: 'event_id'
      has_many :accounts, class_name: 'AccountBlock::Account', through: :invitations
 
-     # enum privacy: ["friends", "community"]
+     
      enum category: ["social", "adoption", "fertilization"]
 
-     enum privacy: ["Public", "Unlisted", "Private"]
+     enum privacy: ["friends", "community"]
 end
 end
