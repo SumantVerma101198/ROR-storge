@@ -47,16 +47,15 @@ module BxBlockFriendlist
           receiver_id = params[:receiver_id]
           status = params[:status]
           @friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
-             byebug
           if @friend_request.save
-            push_notification
+            push_notification(@friend_request)
             render json: { message: 'Friend request sent.' }
           else
             render json: { error: 'Failed to send friend request.' }
           end
         else
           # Create Friendship directly
-          BxBlockFriendlist::Friendship.create(account_id: current_user.id, friend_id: receiver_id, status: 1)
+         @friend = BxBlockFriendlist::Friendship.create(account_id: current_user.id, friend_id: receiver_id, status: 1)
           render json: { message: 'Friendship created.' }
         end
       rescue Exception => e
@@ -69,30 +68,32 @@ module BxBlockFriendlist
       return if @current_account.nil?
 
       begin
-        request = BxBlockFriendlist::FriendRequest.where(
+        @request = BxBlockFriendlist::FriendRequest.where(
           '(sender_id = ? or receiver_id = ?)', @current_account.id, @current_account.id
         ).find_by(id: params[:id])
-        if request.blank?
+        if @request.blank?
           return render json: { errors: [
             { Request: 'Not found' }
           ] }, status: :not_found
         end
 
-        if request.status == '1'
+        if @request.status == '1'
           return render json: { errors: [
             { Request: 'You  already accepted this request' }
           ] }, status: :unprocessable_entity
         end
-        if request.update(request_params)
+        if @request.update(request_params)
           if request_params[:status].to_i == 1
-            BxBlockFriendlist::Friendship.create(account_id: request.sender_id, friend_id: request.receiver_id,
-                                                 status: request.status)
+            BxBlockFriendlist::Friendship.create(account_id: @request.sender_id, friend_id: @request.receiver_id,
+                                                 status: @request.status)
+            push_notification(@request)
             render json: {
 
               message: 'You are friends now'
             }
           elsif request_params[:status].to_i == 2
-            request.destroy
+            push_notification(@request)
+            @request.destroy
             render json: { message: 'Friend request declined.' }
 
           end
@@ -115,13 +116,26 @@ module BxBlockFriendlist
     end
 
     private
-     def push_notification
-      byebug
+     def push_notification(friend_request)
+      if friend_request.status == nil 
       push_notification = BxBlockPushNotifications::PushNotification.create( push_notificable_id: @friend_request.id,
         push_notificable_type: @friend_request.class.name,
         account_id: @friend_request.sender_id,
-        remarks: "#{current_user.user_name} started following you"
+        remarks: "#{@current_account.first_name} has requested to follow you "
       ) 
+    elsif friend_request.status.to_i == 1
+      push_notification = BxBlockPushNotifications::PushNotification.create( push_notificable_id: @friend_request.id,
+        push_notificable_type: @friend_request.class.name,
+        account_id: @friend_request.sender_id,
+        remarks: "#{@current_account.first_name} has started following you"
+      ) 
+    elsif friend_request.status.to_i == 2
+         push_notification = BxBlockPushNotifications::PushNotification.create( push_notificable_id: @friend_request.id,
+           push_notificable_type: @friend_request.class.name,
+           account_id: @friend_request.sender_id,
+           remarks: "#{@current_account.first_name} has declined your follow request "
+      ) 
+       end
     end
 
     def request_params
