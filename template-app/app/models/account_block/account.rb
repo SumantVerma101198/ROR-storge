@@ -19,7 +19,6 @@ module AccountBlock
     has_one :blacklist_user, class_name: "AccountBlock::BlackListUser", dependent: :destroy
     after_save :set_black_listed_user
     validates_acceptance_of :terms_and_condition
-    validates :is_private, presence: true
     has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
     enum status: %i[regular suspended deleted]
 
