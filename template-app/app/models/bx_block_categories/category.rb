@@ -15,10 +15,13 @@ module BxBlockCategories
     has_many :contents, class_name: "BxBlockContentmanagement::Content", dependent: :destroy
     has_many :ctas, class_name: "BxBlockCategories::Cta", dependent: :nullify
 
-    has_many :user_categories, class_name: "BxBlockCategories::UserCategory",
-             join_table: "user_categoeries", dependent: :destroy
-    has_many :accounts, class_name: "AccountBlock::Account", through: :user_categories,
-             join_table: "user_categoeries"
+    # has_many :user_categories, class_name: "BxBlockCategories::UserCategory",
+    #          join_table: "user_categoeries", dependent: :destroy
+    # has_many :accounts, class_name: "AccountBlock::Account", through: :user_categories,
+    #          join_table: "user_categoeries"
+    has_many :user_categories, class_name: "BxBlockCategories::UserCategory", dependent: :destroy
+    has_many :accounts, class_name: "AccountBlock::Account", through: :user_categories, source: :account
+
 
     validates :name, uniqueness: true, presence: true
     validates_uniqueness_of :identifier, allow_blank: true

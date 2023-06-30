@@ -3,6 +3,6 @@ module BxBlockCategories
     self.table_name = :user_categories
 
     belongs_to :account, class_name: "AccountBlock::Account"
-    belongs_to :category
+    belongs_to :category, class_name: "BxBlockCategories::Category"
   end
 end

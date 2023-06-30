@@ -22,12 +22,12 @@ module BxBlockChat
         end
       end
 
-      def index
-        subscriptions = AccountBlock::Account.find(current_user.id)&.subscriptions&.order(id: :desc)
-        account_ids = subscriptions.includes("subscrible").pluck("accounts.id")
-        @accounts = AccountBlock::Account.where(id: account_ids)
-        render json: ::AccountBlock::AccountSerializer.new(@accounts, meta: {}).serializable_hash, status: :ok
-      end
+      # def index
+      #   subscriptions = AccountBlock::Account.find(current_user.id)&.subscriptions&.order(id: :desc)
+      #   account_ids = subscriptions.includes("subscrible").pluck("accounts.id")
+      #   @accounts = AccountBlock::Account.where(id: account_ids)
+      #   render json: ::AccountBlock::AccountSerializer.new(@accounts, meta: {}).serializable_hash, status: :ok
+      # end
     end
   end
 end

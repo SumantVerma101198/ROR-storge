@@ -13,9 +13,9 @@ module BxBlockPushNotifications
       AccountBlock::SmsAccountSerializer.new(object.account)
     end
 
-    attribute :looking_for do |object|
-      object.account&.categories&.map(&:name)
-    end
+    # attribute :looking_for do |object|
+    #   object.account&.categories&.map(&:name)
+    # end
 
     attribute :profile_image do |object, params|
       image_hash = {}
