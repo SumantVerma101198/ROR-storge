@@ -22,6 +22,7 @@ module BxBlockChat
       unless chat_room
         render json: { message: "Chat room is not valid or no longer exists" } and return
       end
+
       message = chat_room.messages.new(message_params)
       message.account_id = current_user.id
       if message.save
@@ -92,7 +93,6 @@ module BxBlockChat
       end
     end
 
-
     def show_all_messages_one_to_one
       messages = current_user.messages.where(account_id: params[:data][:attributes][:account_id])
 
@@ -111,8 +111,6 @@ module BxBlockChat
 
       if message.destroy
         render json: { message: "Message deleted successfully" }, status: :ok
-      else
-        render json: { errors: message.errors }, status: :unprocessable_entity
       end
     end
 

@@ -85,6 +85,8 @@ Rails.application.routes.draw do
   namespace :bx_block_chat do
     resources :chats
     get '/search', to: 'chats#search'
+    get '/search_messages', to: 'chats#search_messages'
+    get '/history', to: 'chats#history'
     post '/create_message_one_to_one', to: 'messages#create_message_one_to_one'
     get '/show_all_messages_one_to_one', to: 'messages#show_all_messages_one_to_one'
     delete '/delete_message_one_to_one', to: 'messages#delete_message_one_to_one'
