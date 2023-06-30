@@ -1,5 +1,6 @@
 module BxBlockSettings
 	class EventController < ApplicationController
+		before_action :load_event, only: [:show, :destroy, :update]
 	 def create
       @event = Event.new(event_params)
       invited_account_ids = JSON.parse(params[:invited_account_ids]) rescue nil
@@ -9,6 +10,7 @@ module BxBlockSettings
       end
       if @event.save
       	@event.accounts << invited_accounts
+      	@event.invitations.where(account_id: current_user.id).update_all(status: 1)
       	render json: EventSerializer.new(
       		@event,
           {params: {current_user: current_user}, meta: {message: "Event created successfully."}}
@@ -18,10 +20,49 @@ module BxBlockSettings
       end
   end
 
+  def show
+  	if @event.present?
+  		render json: EventSerializer.new(
+      		@event,
+          {params: {current_user: current_user}}
+        ).serializable_hash, status: :ok
+      else
+      	render json: {message: "Event not found"}, status: :unprocessable_entity
+      end
+  end
+
+  def update
+  	if @event.present?
+  		@event.update(event_params)
+  		render json: EventSerializer.new(
+      		@event,
+          {params: {current_user: current_user}, meta: {message: "Event updated successfully."}}
+        ).serializable_hash, status: :ok
+      else
+      	render json: {message: "failed"}, status: :unprocessable_entity
+      end
+  end
+
+  def destroy
+  	if @event.present?
+  		@event.destroy
+  		render json: {message: "event deleted successfully"}
+  	else
+  		render json: {message: "event not found"}
+  	end
+  end
+
+
+
+
   private
 
   def event_params
     params.permit(:name, :category, :privacy, :location, :start_time, :details, :start_date)
   end
+
+  def load_event
+  	@event = BxBlockSettings::Event.find_by(id: params[:id])
 	end
+end
 end

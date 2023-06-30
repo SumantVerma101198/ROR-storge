@@ -1,0 +1,14 @@
+class BxBlockSettings::InvitationSerializer
+  include JSONAPI::Serializer
+  attributes(:event_id, :created_at)
+
+  attribute "events" do |object|
+  	event_id = object.event_id
+  	BxBlockSettings::Event.find_by(id: event_id)
+  end
+
+  attribute "account" do |object|
+  	acc_id = object.account_id
+  	AccountBlock::Account.find_by(id: acc_id)
+  end
+end
