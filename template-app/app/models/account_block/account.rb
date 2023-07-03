@@ -5,7 +5,10 @@ module AccountBlock
     self.table_name = :accounts
 
     include Wisper::Publisher
+    has_many :messages, class_name: "BxBlockChat::ChatMessage"
 
+    has_many :user_categories, class_name: "BxBlockCategories::UserCategory"
+    has_many :categories, through: :user_categories, class_name: "BxBlockCategories::Category"
     has_many :friendships, class_name: "BxBlockFriendlist::Friendship"
     has_many :friends, through: :friendships, class_name: "AccountBlock::Account", source: :friend
     has_many :sent_friend_requests, class_name: 'BxBlockFriendRequest::FriendRequest', foreign_key: 'sender_id'
@@ -19,7 +22,6 @@ module AccountBlock
     has_one :blacklist_user, class_name: "AccountBlock::BlackListUser", dependent: :destroy
     after_save :set_black_listed_user
     validates_acceptance_of :terms_and_condition
-    validates :is_private, presence: true
     has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
     enum status: %i[regular suspended deleted]
 

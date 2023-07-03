@@ -4,12 +4,12 @@ module BxBlockChat
     before_action :validate_json_web_token
 
     def index
-      @chat = current_user.chats.find_by_id(params[:data][:attributes][:chat_id])
-      unless @chat
+      chat_room = current_user.chats.find_by_id(params[:data][:attributes][:chat_id])
+      unless chat_room
         render json: { message: "Chat room is not valid or no longer exists" } and return
       end
 
-      messages = @chat.messages
+      messages = chat_room.messages
 
       render json: ::BxBlockChat::ChatMessageSerializer.new(
         messages,
@@ -18,11 +18,12 @@ module BxBlockChat
     end
 
     def create
-      @chat = current_user.chats.find_by_id(params[:data][:attributes][:chat_id])
-      unless @chat
-        render json: {message: "Chat room is not valid or no longer exists"} and return
+      chat_room = current_user.chats.find_by_id(params[:data][:attributes][:chat_id])
+      unless chat_room
+        render json: { message: "Chat room is not valid or no longer exists" } and return
       end
-      message = @chat.messages.new(message_params)
+
+      message = chat_room.messages.new(message_params)
       message.account_id = current_user.id
       if message.save
         render json: ::BxBlockChat::ChatMessageSerializer.new(
@@ -58,14 +59,88 @@ module BxBlockChat
       end
     end
 
-    def mute_user
+    def mute_notification
       unmark_message = BxBlockChat::ChatMessage.find(params[:id])
 
       if unmark_message.mute == true
-        render json: { message: "User is already muted" }
+        render json: { message: "Notification is already muted" }
       else
         unmark_message.update(mute: true)
-        render json: { message: "User is muted" }
+        render json: { message: "Notification is muted" }
+      end
+    end
+
+    # ------------------------one to one------------
+
+    def create_message_one_to_one
+      receiver_id = params[:data][:attributes][:account_id]
+      receiver = AccountBlock::Account.find_by(id: receiver_id)
+
+      unless receiver
+        render json: { message: "Receiver is not valid or no longer exists" } and return
+      end
+
+      message = current_user.messages.new(message_params)
+      message.account_id = receiver.id
+
+      if message.save
+        render json: ::BxBlockChat::PersonalChatMessageSerializer.new(
+          message,
+          serialization_options
+        ).serializable_hash, status: :created
+      else
+        render json: { errors: message.errors }, status: :unprocessable_entity
+      end
+    end
+
+    def show_all_messages_one_to_one
+      messages = current_user.messages.where(account_id: params[:data][:attributes][:account_id])
+
+      render json: ::BxBlockChat::PersonalChatMessageSerializer.new(
+        messages,
+        serialization_options
+      ).serializable_hash, status: :ok
+    end
+
+    def delete_message_one_to_one
+      message = current_user.messages.find_by(id: params[:data][:attributes][:id])
+
+      unless message
+        render json: { message: "Message is not valid" } and return
+      end
+
+      if message.destroy
+        render json: { message: "Message deleted successfully" }, status: :ok
+      end
+    end
+
+    def read_message_one_to_one
+      message = current_user.messages.find_by(id: params[:data][:attributes][:id])
+
+      unless message
+        render json: { message: "Message is no longer exists" } and return
+      end
+
+      if message.is_mark_read == true
+        render json: { message: "Message is already readed" }
+      else
+        message.update(is_mark_read: true)
+        render json: { message: "Message is readed" }
+      end
+    end
+
+    def mute_message_one_to_one
+      message = current_user.messages.find_by(id: params[:data][:attributes][:id])
+
+      unless message
+        render json: { message: "Sorry message is not valid or no longer exists" } and return
+      end
+
+      if message.mute == true
+        render json: { message: "Notificaiton is already muted" }
+      else
+        message.update(is_mark_read: true)
+        render json: { message: "Notification is muted" }
       end
     end
 
@@ -73,7 +148,7 @@ module BxBlockChat
 
     def message_params
       params.require(:data)
-            .require(:attributes).permit(:message, attachments: [])
+            .require(:attributes).permit(:account_id, :message, attachments: [])
     end
   end
 end

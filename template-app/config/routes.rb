@@ -72,6 +72,7 @@ Rails.application.routes.draw do
   namespace :bx_block_contact do
     resources :contact, only: %i[index create show destroy update]
   end
+
   # ----------------Activity feed (add story)---------
   namespace :bx_block_add_story do
     resources :add_stories, only: [:index, :create, :show, :destroy, :update]
@@ -81,6 +82,31 @@ Rails.application.routes.draw do
     resources :set_locations, only: [:index, :create]
   end
 
+  # ----------------Chat Inbox and Group chat-------------
+  namespace :bx_block_chat do
+    resources :chats
+    get '/search', to: 'chats#search'
+    get '/search_messages', to: 'chats#search_messages'
+    get '/history', to: 'chats#history'
+    post '/create_message_one_to_one', to: 'messages#create_message_one_to_one'
+    get '/show_all_messages_one_to_one', to: 'messages#show_all_messages_one_to_one'
+    delete '/delete_message_one_to_one', to: 'messages#delete_message_one_to_one'
+    get '/read_message_one_to_one', to: 'messages#read_message_one_to_one'
+    get '/mute_message_one_to_one', to: 'messages#mute_message_one_to_one'
+    resources :messages
+  end
+  get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'
+  get '/read_particular_message/:id', to: 'bx_block_chat/messages#read_particular_message'
+  get '/mute_notification/:id', to: 'bx_block_chat/messages#mute_notification'
+
+  patch '/read_messages', to: 'bx_block_chat/chats#read_messages'
+
+  post '/add', to: 'bx_block_chat/chats/add_user#add'
+  get '/add_user', to: 'bx_block_chat/chats/add_user#index'
+
+  namespace :bx_block_push_notifications do
+    resources :push_notifications
+  end
 
   # ------------------Post creations----------
   namespace :bx_block_posts do
@@ -98,9 +124,12 @@ Rails.application.routes.draw do
      get 'replies', to: 'comments#replies'
      get 'reply_count', to: 'comments#reply_count'
   end
+  # ----------------Activity feed (add story)---------
+  namespace :bx_block_add_story do
+    resources :add_stories, only: [:index, :create, :show, :destroy, :update]
+  end
 
   namespace :bx_block_like do
     resources :likes
   end
-
 end

@@ -1,0 +1,21 @@
+module BxBlockChat
+  class PersonalChatMessageSerializer < BuilderBase::BaseSerializer
+    include FastJsonapi::ObjectSerializer
+
+    attributes :id, :message, :account_id, :created_at, :updated_at, :is_mark_read, :mute
+
+    attribute :attachments do |object, params|
+      host = params[:host] || ""
+      if object.attachments.attached?
+        object.attachments.map { |attachment|
+          {
+            id: attachment.id,
+            url: host + Rails.application.routes.url_helpers.rails_blob_url(
+              attachment, only_path: true
+            )
+          }
+        }
+      end
+    end
+  end
+end
