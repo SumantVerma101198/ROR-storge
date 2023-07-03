@@ -5,6 +5,10 @@ module AccountBlock
     self.table_name = :accounts
 
     include Wisper::Publisher
+    
+    has_many :group_memberships, class_name: "BxBlockGroups::GroupMembership"
+    has_many :groups, through: :group_memberships, class_name: "BxBlockGroups::Group"
+
     has_many :messages, class_name: "BxBlockChat::ChatMessage"
 
     has_many :user_categories, class_name: "BxBlockCategories::UserCategory"
