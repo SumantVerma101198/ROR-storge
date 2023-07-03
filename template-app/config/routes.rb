@@ -63,6 +63,12 @@ Rails.application.routes.draw do
   namespace :bx_block_settings do
     resources :settings
     resources :event
+    resources :invitation
+    get 'pending_events', to: 'invitation#pending_events'
+    get 'my_events',to: 'invitation#my_events'
+    patch 'accept_invite', to: 'invitation#accept_invite'
+    patch 'reject_invite', to: 'invitation#reject_invite'
+    post 'invite', to: 'invitation#invite'
     patch 'password', to: 'settings#password'
     patch 'deactivate', to: 'settings#deactivate'
     patch 'profile_update', to: "settings#update_profile"
@@ -131,5 +137,11 @@ Rails.application.routes.draw do
 
   namespace :bx_block_like do
     resources :likes
+  end
+
+
+  namespace :bx_block_invitation do
+    get 'pending_events', to: 'invitation#pending_events'
+    get 'my_events',to: 'invitation#my_events'
   end
 end

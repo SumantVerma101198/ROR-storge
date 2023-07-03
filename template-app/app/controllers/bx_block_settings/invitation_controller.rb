@@ -1,0 +1,69 @@
+module BxBlockSettings
+	class InvitationController < ApplicationController
+		before_action :load_invite, only: [:accept_invite, :reject_invite]
+		before_action :current_user
+		before_action :load_event, only: [:invite]
+
+		def pending_events
+           @invite = BxBlockSettings::Invitation.where(account_id: current_user.id, status: 0)
+           if @invite.present?
+           	render json: InvitationSerializer.new(
+      		@invite,
+          {params: {current_user: current_user}, meta: {invite_count: @invite.count}}
+        ).serializable_hash, status: :ok
+           else render json: {message: "no events"}
+           end
+		end
+
+		def my_events
+           @invite = BxBlockSettings::Invitation.where(account_id: current_user.id, status: 1)
+           if @invite.present?
+           	render json: InvitationSerializer.new(
+      		@invite,
+          {params: {current_user: current_user}}
+        ).serializable_hash, status: :ok
+           else render json: {message: "no events"}
+           end
+		end
+
+		def accept_invite
+			if @invite.update(status: 1)
+				render json: {message: "invite accepted"}
+			else 
+				render json: {message: "failed"}
+			end
+		end
+
+
+		def reject_invite
+			if @invite.update(status: 2)
+				render json: {message: "invite rejected"}
+			else 
+				render json: {message: "failed"}
+			end
+		end
+
+		def invite
+			invited_account_ids = JSON.parse(params[:invited_account_ids]) rescue nil
+			if invited_account_ids.present?
+				invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
+				@event.accounts << invited_accounts
+				render json: {message: "invited successfully"}
+			else
+				render json: {message: "failed!"}
+			end
+		end
+
+
+		private
+
+		def load_invite
+			@invite = BxBlockSettings::Invitation.find_by(id: params[:id])
+		end
+
+		def load_event
+			@event = BxBlockSettings::Event.find_by(id: params[:id])
+		end
+
+	end
+end
