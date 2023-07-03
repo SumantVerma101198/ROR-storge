@@ -112,6 +112,8 @@ Rails.application.routes.draw do
     resources :posts
     resources :report
     get 'report_post', to: 'report#report_post'
+    post '/chat_and_quick_message', to: 'posts#chat_and_quick_message'
+    get '/search', to: 'posts#search'
   end
 
   namespace :bx_block_comments do

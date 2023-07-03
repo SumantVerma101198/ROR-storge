@@ -2,8 +2,9 @@ module BxBlockPosts
   class PostsController < ApplicationController
 
     include BuilderJsonWebToken::JsonWebTokenValidation
+    before_action :validate_json_web_token, only: [:chat_and_quick_message]
 
-    skip_before_action :validate_json_web_token
+    # skip_before_action :validate_json_web_token
     # before_action :check_image_video_formate, only: [:create, :update]
     # before_action :check_account_activated
 
@@ -13,7 +14,7 @@ module BxBlockPosts
         render json: PostSerializer.new(posts, params: {current_user: current_user}).serializable_hash
       else
         render json: {data: []},
-            status: :ok
+          status: :ok
       end
     end
 
@@ -60,12 +61,33 @@ module BxBlockPosts
       end
     end
 
+    def chat_and_quick_message
+      receiver_id = params[:data][:attributes][:account_id]
+      receiver = AccountBlock::Account.find_by(id: receiver_id)
+
+      unless receiver
+        render json: { message: "Receiver is not valid or no longer exists" } and return
+      end
+
+      message = current_user.messages.new(post_params)
+      message.account_id = receiver.id
+
+      if message.save
+        render json: ::BxBlockChat::PersonalChatMessageSerializer.new(
+          message,
+          params: { current_user: current_user }
+        ).serializable_hash, status: :created
+      else
+        render json: { errors: message.errors }, status: :unprocessable_entity
+      end
+    end
+
     private
 
     def post_params
       params.require(:data)
             .require(:attributes)
-            .permit(:body, :mention, :account_id, :set_location_id, images: [])
+            .permit(:message, :body, :mention, :account_id, :set_location_id, images: [])
     end
 
     def search_params

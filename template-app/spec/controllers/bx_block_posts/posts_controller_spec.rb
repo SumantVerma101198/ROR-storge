@@ -2,6 +2,11 @@ require 'rails_helper'
 
 RSpec.describe BxBlockPosts::PostsController, type: :controller do
 
+  before(:each) do
+    @user = FactoryBot.create(:account)
+    @token = BuilderJsonWebToken.encode(@user.id)
+  end
+
   let(:account) { FactoryBot.create(:account) }
 
   describe '#index' do
@@ -11,14 +16,6 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
         get :index
         expect(response).to have_http_status(:ok)
       end
-    end
-
-    context "when no posts are present" do
-      # it "renders an empty array as json" do
-      #   get :index
-      #   expect(response).to have_http_status(:ok)
-      #   expect(JSON.parse(response.body)["data"]).to eq([])
-      # end
     end
   end
 
@@ -131,6 +128,18 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
         delete :destroy, params: { id: post.id }
         expect(JSON.parse(response.body)).to eq({ 'message' => 'Post not deleted!' })
       end
+    end
+  end
+
+  describe "#chat_and_quick_message" do
+    it "creates a chat and quick message between two users" do
+      post :chat_and_quick_message, params: { token: @token, data: { attributes: { message: "Good Evening", is_mark_read: false, account_id: @user.id } } }
+      expect(response).to have_http_status(201)
+    end
+
+    it "does not creates a chat and quick message between two users" do
+      post :chat_and_quick_message, params: { token: @token, data: { attributes: { message: "Hye, everyone", is_mark_read: false } } }
+      expect(response).to have_http_status(200)
     end
   end
 end
