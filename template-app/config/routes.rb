@@ -66,9 +66,11 @@ Rails.application.routes.draw do
     resources :invitation
     get 'pending_events', to: 'invitation#pending_events'
     get 'my_events',to: 'invitation#my_events'
+    get 'recomended', to: 'event#recomended_events'
     patch 'accept_invite', to: 'invitation#accept_invite'
     patch 'reject_invite', to: 'invitation#reject_invite'
     post 'invite', to: 'invitation#invite'
+    post 'attending', to: 'invitation#attending'
     patch 'password', to: 'settings#password'
     patch 'deactivate', to: 'settings#deactivate'
     patch 'profile_update', to: "settings#update_profile"

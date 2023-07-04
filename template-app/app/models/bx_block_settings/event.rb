@@ -8,5 +8,8 @@ module BxBlockSettings
      enum category: ["social", "adoption", "fertilization"]
 
      enum privacy: ["friends", "community"]
+
+
+    scope :not_deleted, -> { where(deleted: false) }
 end
 end

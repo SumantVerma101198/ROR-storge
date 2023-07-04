@@ -2,7 +2,7 @@ module BxBlockSettings
 	class InvitationController < ApplicationController
 		before_action :load_invite, only: [:accept_invite, :reject_invite]
 		before_action :current_user
-		before_action :load_event, only: [:invite]
+		before_action :load_event, only: [:invite, :attending]
 
 		def pending_events
            @invite = BxBlockSettings::Invitation.where(account_id: current_user.id, status: 0)
@@ -16,7 +16,7 @@ module BxBlockSettings
 		end
 
 		def my_events
-           @invite = BxBlockSettings::Invitation.where(account_id: current_user.id, status: 1)
+           @invite = BxBlockSettings::Invitation.joins(event: :accounts).merge(BxBlockSettings::Event.not_deleted).where(account_id: current_user.id, status: 1).distinct
            if @invite.present?
            	render json: InvitationSerializer.new(
       		@invite,
@@ -43,6 +43,20 @@ module BxBlockSettings
 			end
 		end
 
+		def attending
+			@invite = BxBlockSettings::Invitation.new(event_id: @event.id)
+			invited_account_ids = JSON.parse(params[:invited_account_ids]) rescue nil
+			if invited_account_ids.present?
+				invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
+				@event.accounts << invited_accounts
+				@invite.update(status: 1)
+				render json:{message: "you are attending this event"}
+			else
+				render json:{message: "failed!"}
+			end
+		end
+
+
 		def invite
 			invited_account_ids = JSON.parse(params[:invited_account_ids]) rescue nil
 			if invited_account_ids.present?
@@ -64,6 +78,7 @@ module BxBlockSettings
 		def load_event
 			@event = BxBlockSettings::Event.find_by(id: params[:id])
 		end
+
 
 	end
 end

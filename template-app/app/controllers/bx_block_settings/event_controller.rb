@@ -14,7 +14,7 @@ module BxBlockSettings
       	render json: EventSerializer.new(
       		@event,
           {params: {current_user: current_user}, meta: {message: "Event created successfully."}}
-        ).serializable_hash, status: :ok
+        ).serializable_hash, status: :created
       else
       	render json: {message: "failed"}, status: :unprocessable_entity
       end
@@ -52,7 +52,17 @@ module BxBlockSettings
   	end
   end
 
-
+  def recomended_events
+  	@events = BxBlockSettings::Event.where(location: current_user.location).order(created_at: :desc) rescue nil
+  	if @events.present?
+      	render json: EventSerializer.new(
+      		@events,
+          {params: {current_user: current_user}, meta: {message: "Event listed successfully."}}
+        ).serializable_hash, status: :ok
+      else
+      	render json: {message: "failed"}, status: :unprocessable_entity
+      end
+  end
 
 
   private

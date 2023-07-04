@@ -18,8 +18,10 @@ class BxBlockSettings::InvitationSerializer
   # end
 
   attribute "start time" do |object|
-  	event_id = object.event_id
-  	event = BxBlockSettings::Event.find_by(id: event_id)
-  	event.start_time.strftime("%I:%M %p")
+  	if object.event.present?
+  		event_id = object.event_id 
+  		event = BxBlockSettings::Event.find_by(id: event_id) 
+  		event.start_time.strftime("%I:%M %p")
+  		end 
   end
 end
