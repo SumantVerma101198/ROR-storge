@@ -70,7 +70,7 @@ module BxBlockChat
       end
     end
 
-    # ------------------------one to one------------
+    # ------------------------one to one (chat)------------
 
     def create_message_one_to_one
       receiver_id = params[:data][:attributes][:account_id]
