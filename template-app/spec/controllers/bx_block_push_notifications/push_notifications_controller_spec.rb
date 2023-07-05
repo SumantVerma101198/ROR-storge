@@ -39,14 +39,14 @@ RSpec.describe BxBlockPushNotifications::PushNotificationsController, type: :con
   describe '#create' do
     context 'create notifications' do
       it 'will create push notifications' do
-        post :create, params: { token: @token, account_id: @user.id ,data: { attributes: { push_notificable_type: "AccountBlock::Account", push_notificable_id: @new_user.id, remarks: "Notifications"  } } }
+        post :create, params: { token: @token, account_id: @user.id ,data: { attributes: { push_notificable_type: "AccountBlock::Account", push_notificable_id: @new_user.id, remarks: "Notifications" } } }
         expect(response).to have_http_status(200)
       end
     end
 
     context 'not create notifications' do
       it 'will not create push notifications' do
-        post :create, params: { token: @token, account_id: @user.id ,data: { attributes: { push_notificable_type: "AccountBlock::Account", remarks: "Notifications"  } } }
+        post :create, params: { token: @token, account_id: @user.id ,data: { attributes: { push_notificable_type: "AccountBlock::Account", remarks: "Notifications" } } }
         expect(response).to have_http_status(422)
       end
     end
@@ -58,17 +58,17 @@ RSpec.describe BxBlockPushNotifications::PushNotificationsController, type: :con
 
     it 'should pass when Push notification not found' do
       token = BuilderJsonWebToken::JsonWebToken.encode(account.id)
-      put :update, params:{use_route: action, token: token, current_user: @user.id, data: { attributes: { remarks: "Test push notification", is_read: false} } }
+      put :update, params:{use_route: action, token: token, current_user: @user.id, data: { attributes: { remarks: "Test push notification", is_read: false } } }
       expect(response).to have_http_status :not_found
     end
 
     it 'should pass when Push notification updated succesfully' do
-      put :update, params:{use_route: action, token: @token, id: @push_notification.id, current_user: @user.id, push_notificable_id: account.id, data: { attributes: { remarks: "Test push notification", is_read: false} } }
+      put :update, params:{use_route: action, token: @token, id: @push_notification.id, current_user: @user.id, push_notificable_id: account.id, data: { attributes: { remarks: "Test push notification", is_read: false } } }
       expect(response).to have_http_status :ok
     end
 
     it 'should pass when Push notification not updated succesfully' do
-      put :update, params:{use_route: action, token: @token, id: @push_notification.id, data: {  remarks: 'Test push notification', is_read: 'false' } }
+      put :update, params:{use_route: action, token: @token, id: @push_notification.id, data: { remarks: 'Test push notification', is_read: 'false' } }
       expect(response).to have_http_status :unprocessable_entity
     end
   end
