@@ -24,4 +24,14 @@ class BxBlockSettings::InvitationSerializer
   		event.start_time.strftime("%I:%M %p")
   		end 
   end
+
+    attribute "attending_count" do |object|
+    	if object.event.present?
+  		event_id = object.event_id 
+  		event = BxBlockSettings::Event.find_by(id: event_id)
+  		cou = event.accounts.count
+  		cou
+  	end
+    end
+
 end

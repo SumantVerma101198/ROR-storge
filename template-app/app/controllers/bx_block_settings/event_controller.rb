@@ -24,7 +24,7 @@ module BxBlockSettings
   	if @event.present?
   		render json: EventSerializer.new(
       		@event,
-          {params: {current_user: current_user}}
+          {params: {current_user: current_user}, meta:{attending_count: @event.accounts.uniq.count}}
         ).serializable_hash, status: :ok
       else
       	render json: {message: "Event not found"}, status: :unprocessable_entity
