@@ -6,7 +6,7 @@ module BxBlockCommunityforum
       community = CommunityForum.new(community_params.merge(account_id: current_user.id))
       if community.save
         community.join_requests.create(account_id: @current_user.id, followed: true)
-        render json: CommunityForumSerializer.new(community, {params: {current_user: current_user}}).serializable_hash,
+        render json: CommunityForumSerializer.new(community, { params: { current_user: current_user } }).serializable_hash,
                status: :created
       else
         render json: ErrorSerializer.new(community).serializable_hash, status: :unprocessable_entity
@@ -29,20 +29,20 @@ module BxBlockCommunityforum
 
       render json: {
         communities: CommunityForumSerializer.new(
-          communities_data, {params: {current_user: current_user}}
+          communities_data, { params: { current_user: current_user } }
         ).serializable_hash
       }, status: :ok
     end
 
     def show
-      return render json: {message: 'Community does not exist'}, status: :not_found if @community.nil?
+      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
       render json: CommunityForumSerializer.new(
-        @community, {params: {current_user: current_user}}
+        @community, { params: { current_user: current_user } }
       ).serializable_hash, status: :ok
     end
 
     def settings
-      return render json: {message: 'Community does not exist'}, status: :not_found if @community.nil?
+      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
       if @community.admin?(current_user)
         if settings_params.values.present?
           if settings_params[:manage_requests] == "true"
@@ -61,7 +61,7 @@ module BxBlockCommunityforum
               count: accounts.count
             }, status: :ok
           else
-            render json: {message: "Invalid parameters passed"}, status: :unprocessable_entity
+            render json: { message: "Invalid parameters passed" }, status: :unprocessable_entity
           end
         else
           render json: {
@@ -69,16 +69,16 @@ module BxBlockCommunityforum
           }, status: :unprocessable_entity
         end
       else
-        render json: {message: "Only admin can view the community settings"}, status: :unprocessable_entity
+        render json: { message: "Only admin can view the community settings" }, status: :unprocessable_entity
       end
     end
 
     def update
-      return render json: {message: 'Community does not exist'}, status: :not_found if @community.nil?
+      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
       if @community.admin?(current_user)
         if @community.update(community_params)
           return render json: CommunityForumSerializer.new(
-            @community, {params: {current_user: current_user}}
+            @community, { params: { current_user: current_user } }
           ).serializable_hash, status: :ok
         end
       else
@@ -89,10 +89,10 @@ module BxBlockCommunityforum
     end
 
     def destroy
-      return render json: {message: 'Community does not exist'}, status: :not_found if @community.nil?
+      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
       if @community.admin?(current_user)
         if @community.destroy
-          return render json: {message: 'Community removed'}, status: :ok
+          return render json: { message: 'Community removed' }, status: :ok
         end
       else
         @community.errors.add :community, "Only admin can delete the community"
@@ -102,7 +102,7 @@ module BxBlockCommunityforum
     end
 
     def taggings
-      return render json: {message: 'Community does not exist'}, status: :not_found if @community.nil?
+      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
       if @community.joined?(current_user)
         accounts = @community.accounts.regular - [current_user]
         tags = []
@@ -123,7 +123,7 @@ module BxBlockCommunityforum
     private
 
     def community_params
-      params.permit \
+      params.require(:data).require(:attributes).permit(
         :name,
         :description,
         :topics,
@@ -131,6 +131,7 @@ module BxBlockCommunityforum
         :cover_pic,
         :post_request,
         :join_request
+      )
     end
 
     def settings_params
