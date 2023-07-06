@@ -11,7 +11,7 @@ module BxBlockSettings
       		@invite,
           {params: {current_user: current_user}, meta: {invite_count: @invite.count}}
         ).serializable_hash, status: :ok
-           else render json: {message: "no events"}
+           else render json: {message: "no events"}, status: :not_found
            end
 		end
 
@@ -22,24 +22,24 @@ module BxBlockSettings
       		@invite,
           {params: {current_user: current_user}}
         ).serializable_hash, status: :ok
-           else render json: {message: "no events"}
+           else render json: {message: "no events"}, status: :not_found
            end
 		end
 
 		def accept_invite
 			if @invite.update(status: 1)
-				render json: {message: "invite accepted"}
+				render json: {message: "invite accepted"}, status: :ok
 			else 
-				render json: {message: "failed"}
+				render json: {message: "failed"}, status: :unprocessable_entity
 			end
 		end
 
 
 		def reject_invite
 			if @invite.update(status: 2)
-				render json: {message: "invite rejected"}
+				render json: {message: "invite rejected"}, status: :ok
 			else 
-				render json: {message: "failed"}
+				render json: {message: "failed"}, status: :unprocessable_entity
 			end
 		end
 
@@ -50,9 +50,9 @@ module BxBlockSettings
 				invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
 				@event.accounts << invited_accounts
 				@invite.update(status: 1)
-				render json:{message: "you are attending this event"}
+				render json:{message: "you are attending this event"}, status: :ok
 			else
-				render json:{message: "failed!"}
+				render json:{message: "failed!"}, status: :unprocessable_entity
 			end
 		end
 
@@ -62,9 +62,9 @@ module BxBlockSettings
 			if invited_account_ids.present?
 				invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
 				@event.accounts << invited_accounts
-				render json: {message: "invited successfully"}
+				render json: {message: "invited successfully"}, status: :ok
 			else
-				render json: {message: "failed!"}
+				render json: {message: "failed!"}, status: :unprocessable_entity
 			end
 		end
 
