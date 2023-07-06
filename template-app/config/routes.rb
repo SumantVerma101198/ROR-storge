@@ -30,7 +30,19 @@ Rails.application.routes.draw do
   namespace :bx_block_landingpage do
     resources :landingpage_contents
   end
-
+  # -----------------Groups------------------
+  namespace :bx_block_groups do
+    get 'invitations', to: 'groups#invitations'
+    get 'search_accounts', to: 'groups#search_accounts'
+    post 'accept_invitation/:invitation_id', to: 'groups#accept_invitation', as: 'accept_invitation'
+    resources :groups do
+      member do
+        post 'add_member/:account_id', action: 'add_member', as: 'add_member'
+        delete 'remove_member/:account_id', action: 'remove_member', as: 'remove_member'
+      end
+    end
+  end
+  
   namespace :bx_block_forgot_password do
     resources :otps, only: [:create]
     resources :otp_confirmations, only: [:create]
