@@ -48,7 +48,7 @@ module BxBlockSettings
   		@event.destroy
   		render json: {message: "event deleted successfully"}
   	else
-  		render json: {message: "event not found"}
+  		render json: {message: "event not found"}, status: :unprocessable_entity
   	end
   end
 
@@ -68,7 +68,7 @@ module BxBlockSettings
   private
 
   def event_params
-    params.permit(:name, :category, :privacy, :location, :start_time, :details, :start_date)
+    params.permit(:name, :category, :privacy, :location, :start_time, :details, :start_date, :link)
   end
 
   def load_event
