@@ -1,0 +1,192 @@
+module BxBlockGroups
+  class GroupsController < ApplicationController
+    before_action :current_user
+    before_action :set_group, only: %i[show edit update destroy add_member remove_member]
+
+    def index
+      @groups = current_user.groups.includes(:accounts)
+
+      groups_data = @groups.map do |group|
+        account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: group.id).pluck(:account_id)
+        accounts = group.accounts.where(id: account_ids)
+
+        {
+          id: group.id,
+          name: group.name,
+          admin: group.admin,
+          image: url_for(group.image),
+          accounts: accounts.map do |account|
+            {
+              id: account.id,
+              name: account.first_name
+            }
+          end
+        }
+      end
+
+      render json: { message: 'List of groups', groups: groups_data }
+    end
+
+    def invitations
+      @invitations = BxBlockGroups::Invitation.where(account_id: current_user.id, is_admin: false)
+      render json: { message: 'List of Invitations', invitations: @invitations, count: @invitations.count }
+    end
+
+    def show
+      @group = Group.find(params[:id])
+      members = @group.accounts
+
+      group_data = {
+        id: @group.id,
+        name: @group.name,
+        admin: @group.admin,
+        image: url_for(@group.image),
+        members: members.map do |member|
+          {
+            id: member.id,
+            name: member.first_name
+          }
+        end
+      }
+
+      render json: { message: 'Group details', group: group_data }
+    end
+
+    def new
+      @group = Group.new
+      # @group.group_memberships.build
+    end
+
+    def create
+      @group = Group.new(group_params)
+      @group.image.attach(params[:image])
+      if @group.save
+        invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account_id: current_user.id, status: 1,
+                                                      is_admin: true)
+        @group.update(admin: true)
+        invite_accounts(params[:account_ids]) if params[:account_ids].present?
+        render json: { message: 'Group was successfully created and invitations were sent.' }
+      else
+        render json: { errors: @group.errors }, status: :unprocessable_entity
+      end
+    end
+
+    def invite_accounts(account_ids)
+      accounts = AccountBlock::Account.where(id: account_ids)
+      if accounts.present?
+        accounts.each do |account|
+          invitation = BxBlockGroups::Invitation.find_by(group_id: @group.id, account_id: account.id)
+          next if invitation.present?
+
+          BxBlockGroups::Invitation.create(group_id: @group.id, account: account)
+          # Push notification logic
+        end
+      end
+    end
+
+    def send_invite
+      account_ids = params[:account_ids]
+      group_id = params[:group_id]
+      accounts = AccountBlock::Account.where(id: account_ids)
+      requested_accounts = []
+
+      accounts.each do |account|
+        invitation = BxBlockGroups::Invitation.find_by(group_id: group_id, account_id: account.id)
+
+        if invitation.present?
+          requested_accounts << invitation.account_id
+        else
+          BxBlockGroups::Invitation.create(group_id: group_id, account: account)
+          # Push notification logic
+        end
+      end
+
+      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts }
+    end
+
+    def search_accounts
+      query = params[:query]
+      accounts = AccountBlock::Account.where('first_name LIKE :query OR last_name LIKE :query', query: "%#{query}%")
+      render json: { accounts: accounts }
+    end
+
+    def accept_invitation
+      invitation = BxBlockGroups::Invitation.find_by(id: params[:invitation_id])
+      status = params[:status]
+      if invitation.present?
+        if status == 1
+          invitation.update(status: 1)
+          # @group = invitation.group
+          # @group.accounts << invitation.account
+          render json: { message: 'Invitation accepted. User was successfully added to the group.' }
+        elsif status == 2
+          invitation.destroy
+          render json: { message: 'invitations rejected by user.' }
+        end
+      else
+        render json: { message: 'invalid invitations.' }
+      end
+    end
+
+    def edit; end
+
+    def update
+      if @group.update(group_params)
+        render json: { message: 'Group was successfully updated.' }
+      else
+        render :edit
+      end
+    end
+
+    def destroy
+      @group.destroy
+      render json: { message: 'Group was successfully destroyed.' }
+    end
+
+    def leave_group
+      @group = Group.find(params[:id])
+
+      if @group.accounts.include?(current_user)
+        @group.accounts.delete(current_user)
+        render json: { message: 'You have left the group.' }
+      else
+        render json: { message: 'You are not a member of the group.' }, status: :unprocessable_entity
+      end
+    end
+
+    # def add_member
+    #   account = AccountBlock::Account.find(params[:account_id])
+
+    #   if @group.accounts.include?(account)
+    #     redirect_to @group, alert: 'User is already a member of the group.'
+    #   else
+    #     @group.accounts << account
+    #     redirect_to @group, notice: 'User was successfully added to the group.'
+    #   end
+    # end
+
+    # def remove_member
+    #   account = AccountBlock::Account.find(params[:account_id])
+
+    #   if @group.members.include?(account)
+    #     @group.accounts.delete(account)
+    #     redirect_to @group, notice: 'User was successfully removed from the group.'
+    #   else
+    #     redirect_to @group, alert: 'User is not a member of the group.'
+    #   end
+    # end
+
+    private
+
+    def set_group
+      @group = Group.find(params[:id])
+    end
+
+    def group_params
+      params.permit(:name)
+    end
+    #  def group_update_params
+    #       params.require(:group).permit(:name, account_ids: [])
+    #     end
+  end
+end
