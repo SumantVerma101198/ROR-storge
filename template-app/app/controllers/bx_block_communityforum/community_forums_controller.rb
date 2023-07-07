@@ -41,37 +41,37 @@ module BxBlockCommunityforum
       ).serializable_hash, status: :ok
     end
 
-    def settings
-      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
-      if @community.admin?(current_user)
-        if settings_params.values.present?
-          if settings_params[:manage_requests] == "true"
-            render json: {
-              post_request: @community.post_request, join_request: @community.join_request
-            }, status: :ok
-          elsif settings_params[:blocked_accounts] == "true"
-            render json: {
-              blocked_accounts:
-                AccountBlock::AccountSerializer.new(@community.blocked_accounts).serializable_hash
-            }, status: :ok
-          elsif settings_params[:joined_accounts] == "true"
-            accounts = @community.accounts.where.not(id: current_user.id)
-            render json: {
-              accounts: AccountBlock::AccountSerializer.new(accounts).serializable_hash,
-              count: accounts.count
-            }, status: :ok
-          else
-            render json: { message: "Invalid parameters passed" }, status: :unprocessable_entity
-          end
-        else
-          render json: {
-            message: "Need to pass parameters to fetch community settings"
-          }, status: :unprocessable_entity
-        end
-      else
-        render json: { message: "Only admin can view the community settings" }, status: :unprocessable_entity
-      end
-    end
+    # def settings
+    #   return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
+    #   if @community.admin?(current_user)
+    #     if settings_params.values.present?
+    #       if settings_params[:manage_requests] == "true"
+    #         render json: {
+    #           post_request: @community.post_request, join_request: @community.join_request
+    #         }, status: :ok
+    #       elsif settings_params[:blocked_accounts] == "true"
+    #         render json: {
+    #           blocked_accounts:
+    #             AccountBlock::AccountSerializer.new(@community.blocked_accounts).serializable_hash
+    #         }, status: :ok
+    #       elsif settings_params[:joined_accounts] == "true"
+    #         accounts = @community.accounts.where.not(id: current_user.id)
+    #         render json: {
+    #           accounts: AccountBlock::AccountSerializer.new(accounts).serializable_hash,
+    #           count: accounts.count
+    #         }, status: :ok
+    #       else
+    #         render json: { message: "Invalid parameters passed" }, status: :unprocessable_entity
+    #       end
+    #     else
+    #       render json: {
+    #         message: "Need to pass parameters to fetch community settings"
+    #       }, status: :unprocessable_entity
+    #     end
+    #   else
+    #     render json: { message: "Only admin can view the community settings" }, status: :unprocessable_entity
+    #   end
+    # end
 
     def update
       return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
@@ -101,24 +101,24 @@ module BxBlockCommunityforum
       render json: ErrorSerializer.new(@community).serializable_hash, status: :unprocessable_entity
     end
 
-    def taggings
-      return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
-      if @community.joined?(current_user)
-        accounts = @community.accounts.regular - [current_user]
-        tags = []
-        accounts.each do |account|
-          tags << {
-            id: account.id, full_name: account.full_name, photo: account.photo
-          }
-        end
+    # def taggings
+    #   return render json: { message: 'Community does not exist' }, status: :not_found if @community.nil?
+    #   if @community.joined?(current_user)
+    #     accounts = @community.accounts.regular - [current_user]
+    #     tags = []
+    #     accounts.each do |account|
+    #       tags << {
+    #         id: account.id, full_name: account.full_name, photo: account.photo
+    #       }
+    #     end
 
-        return render json: tags, status: :ok
-      else
-        @community.errors.add :community, "Please join the community"
-      end
+    #     return render json: tags, status: :ok
+    #   else
+    #     @community.errors.add :community, "Please join the community"
+    #   end
 
-      render json: ErrorSerializer.new(@community).serializable_hash, status: :unprocessable_entity
-    end
+    #   render json: ErrorSerializer.new(@community).serializable_hash, status: :unprocessable_entity
+    # end
 
     private
 
@@ -134,16 +134,16 @@ module BxBlockCommunityforum
       )
     end
 
-    def settings_params
-      params.permit \
-        :manage_requests,
-        :blocked_accounts,
-        :joined_accounts,
-        :hidden_posts,
-        :rejected_posts,
-        :archived_posts,
-        :pending_posts
-    end
+    # def settings_params
+    #   params.permit \
+    #     :manage_requests,
+    #     :blocked_accounts,
+    #     :joined_accounts,
+    #     :hidden_posts,
+    #     :rejected_posts,
+    #     :archived_posts,
+    #     :pending_posts
+    # end
 
     def index_params
       params.permit(:page, :per_page)
