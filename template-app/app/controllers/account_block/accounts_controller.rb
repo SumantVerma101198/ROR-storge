@@ -46,7 +46,7 @@ module AccountBlock
 
         if account || !validator.valid?
           return render json: {errors: [
-            {account: "Email invalid"}
+            { account: "Email already taken" }
           ]}, status: :unprocessable_entity
         end
 
