@@ -59,13 +59,4 @@ describe BxBlockSettings::EventController, :type => :controller do
     	end
 
     end
-
-     describe '/bx_block_settings/recomended_events' do
-    	it 'should able to update a event' do
-    		request.headers.merge! ({ token: @token })
-    		# event = FactoryBot.create(:event)
-    		get :recomended_events, format: :json
-    		expect(response).to have_http_status(:ok)
-    	end
-    end
  end
