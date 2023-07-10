@@ -9,18 +9,26 @@ module BxBlockCommunityforum
 
     rescue_from ActiveRecord::RecordNotFound, :with => :not_found
 
+    # def current_user
+    #   begin
+    #     if @token.token_type == 'login'
+    #       @current_user = AccountBlock::Account.find(@token.id)
+    #     else
+    #       raise ActiveRecord::RecordNotFound
+    #     end
+    #   rescue ActiveRecord::RecordNotFound => e
+    #     return render json: {errors: [
+    #         {message: 'Please login again.'},
+    #     ]}, status: :unprocessable_entity
+    #   end
+    # end
+
     def current_user
-      begin
-        if @token.token_type == 'login'
-          @current_user = AccountBlock::Account.find(@token.id)
-        else
-          raise ActiveRecord::RecordNotFound
-        end
-      rescue ActiveRecord::RecordNotFound => e
-        return render json: {errors: [
-            {message: 'Please login again.'},
-        ]}, status: :unprocessable_entity
-      end
+      @current_user = AccountBlock::Account.find(@token.id)
+    rescue ActiveRecord::RecordNotFound
+      render json: {errors: [
+        {message: "Please login again."}
+      ]}, status: :unprocessable_entity
     end
 
     private

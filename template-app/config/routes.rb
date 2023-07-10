@@ -146,5 +146,10 @@ Rails.application.routes.draw do
   namespace :bx_block_invitation do
     get 'pending_events', to: 'invitation#pending_events'
     get 'my_events',to: 'invitation#my_events'
+
+  # ----------------Community Forum-----------------
+  namespace :bx_block_communityforum do
+    resources :community_forums
+
   end
 end
