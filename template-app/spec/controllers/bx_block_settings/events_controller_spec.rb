@@ -5,6 +5,8 @@ describe BxBlockSettings::EventController, :type => :controller do
 	 before(:all) do 
       @account = FactoryBot.create(:account)
       @token = BuilderJsonWebToken.encode(@account.id)
+      @event = FactoryBot.create(:event)
+      @event.accounts << @account
      end
 
     describe '/bx_block_settings/events' do
@@ -20,14 +22,14 @@ describe BxBlockSettings::EventController, :type => :controller do
     	it 'should able to update a event' do
     		request.headers.merge! ({ token: @token })
     		event = FactoryBot.create(:event)
-    		patch :update, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "09:30 AM", id: event.id}
+    		patch :update, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "06:30 AM", id: event.id}
     		expect(response).to have_http_status(:ok)
     	end
 
     	it 'should not be able to update a event' do
     		request.headers.merge! ({ token: @token })
     		# event = FactoryBot.create(:event)
-    		patch :update, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "09:30 AM", id: 0}
+    		patch :update, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "08:30 AM", id: 0}
     		expect(response).to have_http_status(:unprocessable_entity)
     	end
 

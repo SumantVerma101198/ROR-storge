@@ -5,14 +5,15 @@ describe BxBlockSettings::InvitationController, :type => :controller do
 	 before(:all) do 
       @account = FactoryBot.create(:account)
       @token = BuilderJsonWebToken.encode(@account.id)
-      # @event = FactoryBot.create(:event)
+      @event = FactoryBot.create(:event)
+      @invitation = FactoryBot.create(:invitation, account_id: @account.id, event_id: @event.id)
      end
 
      describe '/bx_block_settings/pending_events' do
     	it 'should able to get invited events' do
     		request.headers.merge! ({ token: @token })
     		get :pending_events, format: :json
-    		expect(response).to have_http_status(:not_found)
+    		expect(response).to have_http_status(:ok)
     	end
     end
 
