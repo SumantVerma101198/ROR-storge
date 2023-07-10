@@ -146,4 +146,9 @@ Rails.application.routes.draw do
   namespace :bx_block_like do
     resources :likes
   end
+
+  # ----------------Community Forum-----------------
+  namespace :bx_block_communityforum do
+    resources :community_forums
+  end
 end
