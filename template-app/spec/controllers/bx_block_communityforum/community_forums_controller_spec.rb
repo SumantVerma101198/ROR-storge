@@ -116,4 +116,35 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
       end
     end
   end
+
+  describe "#current_user" do
+    context "when a valid token is provided" do
+      it "returns the current user" do
+        token_id = 1
+        token = double("Token", id: token_id)
+        account = double(@user)
+
+        allow(AccountBlock::Account).to receive(:find).with(token_id).and_return(account)
+
+        controller.instance_variable_set(:@token, token)
+
+        expect(controller.current_user).to eq(account)
+      end
+    end
+
+    context "when an invalid token is provided" do
+      it "renders an error message" do
+        token_id = 0
+        token = double("Token", id: token_id)
+
+        allow(AccountBlock::Account).to receive(:find).with(token_id).and_raise(ActiveRecord::RecordNotFound)
+
+        controller.instance_variable_set(:@token, token)
+
+        expect(controller).to receive(:render).with(json: {errors: [{message: "Please login again."}]}, status: :unprocessable_entity)
+
+        controller.current_user
+      end
+    end
+  end
 end
