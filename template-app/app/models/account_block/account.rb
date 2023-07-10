@@ -25,6 +25,9 @@ module AccountBlock
     has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
     enum status: %i[regular suspended deleted]
 
+    has_many :invitations, class_name: 'BxBlockSettings::Invitation', foreign_key: 'account_id'
+    has_many :events, class_name: 'BxBlockSettings::Event', through: :invitations
+
     scope :active, -> { where(activated: true) }
     scope :existing_accounts, -> { where(status: ["regular", "suspended"]) }
 
