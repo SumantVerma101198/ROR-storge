@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   namespace :bx_block_groups do
     get 'invitations', to: 'groups#invitations'
     get 'search_accounts', to: 'groups#search_accounts'
+    get 'general', to: 'groups#general'
     post 'send_invite', to: 'groups#send_invite'
     post 'accept_invitation/:invitation_id', to: 'groups#accept_invitation', as: 'accept_invitation'
     resources :groups do
@@ -41,6 +42,9 @@ Rails.application.routes.draw do
         post 'add_member/:account_id', action: 'add_member', as: 'add_member'
         delete 'remove_member/:account_id', action: 'remove_member', as: 'remove_member'
         delete 'leave_group', action: 'leave_group', as: 'leave_group'
+        get 'group_info', to: 'groups#group_info'
+        put 'mute'
+        put 'unmute' 
       end
     end
   end

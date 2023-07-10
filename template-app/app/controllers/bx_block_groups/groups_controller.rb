@@ -1,11 +1,18 @@
 module BxBlockGroups
   class GroupsController < ApplicationController
     before_action :current_user
-    before_action :set_group, only: %i[show edit update destroy add_member remove_member]
+    before_action :set_group, only: %i[show edit update destroy group_info mute unmute]
 
     def index
       @groups = current_user.groups.includes(:accounts)
-
+      case params[:sort]
+      when 'newest'
+        @groups = @groups.order(created_at: :desc)
+      when 'oldest'
+        @groups = @groups.order(created_at: :asc)
+      when 'az'
+        @groups = @groups.order(name: :asc)
+      end
       groups_data = @groups.map do |group|
         account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: group.id).pluck(:account_id)
         accounts = group.accounts.where(id: account_ids)
@@ -15,6 +22,7 @@ module BxBlockGroups
           name: group.name,
           admin: group.admin,
           image: url_for(group.image),
+          count: accounts.count - 1,
           accounts: accounts.map do |account|
             {
               id: account.id,
@@ -27,29 +35,52 @@ module BxBlockGroups
       render json: { message: 'List of groups', groups: groups_data }
     end
 
-    def invitations
-      @invitations = BxBlockGroups::Invitation.where(account_id: current_user.id, is_admin: false)
-      render json: { message: 'List of Invitations', invitations: @invitations, count: @invitations.count }
+    def general
+      @groups = current_user.groups.includes(:accounts)
+      case params[:sort]
+      when 'newest'
+        @groups = @groups.order(created_at: :desc)
+      when 'oldest'
+        @groups = @groups.order(created_at: :asc)
+      when 'az'
+        @groups = @groups.order(name: :asc)
+      end
+      groups_data = @groups.map do |group|
+        {
+          id: group.id,
+          name: group.name,
+          image: url_for(group.image)
+        }
+      end
+      render json: { message: 'general List of groups', groups: groups_data }
     end
 
-    def show
-      @group = Group.find(params[:id])
-      members = @group.accounts
+    def group_info
+      account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: @group.id).pluck(:account_id)
+      members = @group.accounts.where(id: account_ids)
 
       group_data = {
         id: @group.id,
         name: @group.name,
         admin: @group.admin,
         image: url_for(@group.image),
-        members: members.map do |member|
-          {
-            id: member.id,
-            name: member.first_name
-          }
-        end
+        members: members.map { |member| { id: member.id, name: member.first_name } }
       }
 
-      render json: { message: 'Group details', group: group_data }
+      render json: { message: 'Group information', group: group_data }
+    end
+
+    def invitations
+      @invitations = BxBlockGroups::Invitation.where(account_id: current_user.id, is_admin: false, status: nil)
+      render json: { message: 'List of Invitations', invitations: @invitations, count: @invitations.count }
+    end
+
+    def show
+      if @group.blank?
+        render json: { errors: [{ group: 'Not found' }] }, status: :not_found
+      else
+        render json: { message: 'Group', Group: @group }
+      end
     end
 
     def new
@@ -102,6 +133,28 @@ module BxBlockGroups
       end
 
       render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts }
+    end
+
+    def mute
+      group = Group.find(params[:id])
+
+      if group.muted == true
+        render json: { message: 'group is already muted' }
+      else
+        group.update(muted: true)
+        render json: { message: 'Group muted successfully.' }
+      end
+    end
+
+    def unmute
+      group = Group.find(params[:id])
+
+      if group.muted == false
+        render json: { message: 'group is already unmuted' }
+      else
+        group.update(muted: false)
+        render json: { message: 'Group unmuted successfully.' }
+      end
     end
 
     def search_accounts
