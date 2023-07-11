@@ -152,5 +152,6 @@ Rails.application.routes.draw do
   namespace :bx_block_communityforum do
     resources :community_forums
 
+    get '/current_user_community_forums', to: 'community_forums#current_user_community_forums'
   end
 end

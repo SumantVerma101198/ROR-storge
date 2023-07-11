@@ -69,6 +69,14 @@ module BxBlockCommunityforum
       render json: ErrorSerializer.new(@community).serializable_hash, status: :unprocessable_entity
     end
 
+    def current_user_community_forums
+      if current_user.community_forums.present?
+        render json: CommunityForumSerializer.new(current_user.community_forums).serializable_hash, status: :ok
+      else
+        render json: { message: 'Your forums are empty' }, status: :ok
+      end
+    end
+
     private
 
     def community_params
@@ -79,7 +87,10 @@ module BxBlockCommunityforum
         :profile_pic,
         :cover_pic,
         :post_request,
-        :join_request
+        :join_request,
+        :labels_or_tags,
+        :forum_category,
+        :privacy
       )
     end
 
