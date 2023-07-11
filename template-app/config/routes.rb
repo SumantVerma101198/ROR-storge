@@ -80,6 +80,15 @@ Rails.application.routes.draw do
 
   namespace :bx_block_settings do
     resources :settings
+    resources :event
+    resources :invitation
+    get 'pending_events', to: 'invitation#pending_events'
+    get 'my_events',to: 'invitation#my_events'
+    get 'recomended', to: 'event#recomended_events'
+    patch 'accept_invite', to: 'invitation#accept_invite'
+    patch 'reject_invite', to: 'invitation#reject_invite'
+    post 'invite', to: 'invitation#invite'
+    post 'attending', to: 'invitation#attending'
     patch 'password', to: 'settings#password'
     patch 'deactivate', to: 'settings#deactivate'
     patch 'profile_update', to: "settings#update_profile"
@@ -151,8 +160,15 @@ Rails.application.routes.draw do
     resources :likes
   end
 
+
+  namespace :bx_block_invitation do
+    get 'pending_events', to: 'invitation#pending_events'
+    get 'my_events',to: 'invitation#my_events'
+  end
+
   # ----------------Community Forum-----------------
   namespace :bx_block_communityforum do
     resources :community_forums
+
   end
 end

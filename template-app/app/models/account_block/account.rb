@@ -26,8 +26,13 @@ module AccountBlock
     has_one :blacklist_user, class_name: "AccountBlock::BlackListUser", dependent: :destroy
     after_save :set_black_listed_user
     validates_acceptance_of :terms_and_condition
+    validates :is_private, presence: true
+    validates_email_realness_of :email
     has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
     enum status: %i[regular suspended deleted]
+
+    has_many :invitations, class_name: 'BxBlockSettings::Invitation', foreign_key: 'account_id'
+    has_many :events, class_name: 'BxBlockSettings::Event', through: :invitations
 
     scope :active, -> { where(activated: true) }
     scope :existing_accounts, -> { where(status: ["regular", "suspended"]) }
