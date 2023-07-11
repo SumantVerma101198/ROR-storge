@@ -1,7 +1,8 @@
 module BxBlockGroups
   class GroupsController < ApplicationController
     before_action :current_user
-    before_action :set_group, only: %i[show edit update destroy group_info mute unmute]
+    before_action :check_is_admin, only: [:send_invite, :destroy, :update]
+    before_action :set_group, only: %i[show edit update destroy group_info mute unmute check_is_admin]
 
     def index
       @groups = current_user.groups.includes(:accounts)
@@ -173,11 +174,25 @@ module BxBlockGroups
           # @group.accounts << invitation.account
           render json: { message: 'Invitation accepted. User was successfully added to the group.' }
         elsif status == 2
-          invitation.destroy
+          invitation.update(status: 2)
           render json: { message: 'invitations rejected by user.' }
+        elsif status == 3
+          invitation.update(status: nil)
+          render json: { message: 'Request rejection undone.' }
         end
       else
         render json: { message: 'invalid invitations.' }
+      end
+    end
+
+    def check_is_admin
+      @group = params[:id]
+      invitation = BxBlockGroups::Invitation.find_by(group_id: @group.to_i, account_id: current_user.id, status: 1,
+                                                      is_admin: true)
+      unless invitation.present?
+        render json: {
+          errors: [{message: "Only group admin has permission for this"}]
+        }, status: :unprocessable_entity
       end
     end
 
@@ -192,8 +207,12 @@ module BxBlockGroups
     end
 
     def destroy
-      @group.destroy
-      render json: { message: 'Group was successfully destroyed.' }
+      if @group.present?
+        @group.destroy
+        render json: { message: 'Group was successfully destroyed.' }
+      else  
+        render json: { message: 'Group was successfully destroyed.' }
+      end
     end
 
     def leave_group
