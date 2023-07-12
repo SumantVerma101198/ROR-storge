@@ -57,7 +57,7 @@ module AccountBlock
             token: encode(@account.id)
           }).serializable_hash, status: :created
         else
-          render json: { message: 'You have not accepted the terms and conditions.' }, status: 404
+          render json: { message: 'You have not accepted the terms and conditions or email id is not valid' }, status: 404
         end
 
       when "social_account"
