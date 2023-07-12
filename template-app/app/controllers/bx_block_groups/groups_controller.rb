@@ -168,15 +168,15 @@ module BxBlockGroups
       invitation = BxBlockGroups::Invitation.find_by(id: params[:invitation_id])
       status = params[:status]
       if invitation.present?
-        if status == 1
+        if status.to_i == 1
           invitation.update(status: 1)
           # @group = invitation.group
           # @group.accounts << invitation.account
           render json: { message: 'Invitation accepted. User was successfully added to the group.' }
-        elsif status == 2
+        elsif status.to_i == 2
           invitation.update(status: 2)
           render json: { message: 'invitations rejected by user.' }
-        elsif status == 3
+        elsif status.to_i == 3
           invitation.update(status: nil)
           render json: { message: 'Request rejection undone.' }
         end
@@ -199,10 +199,11 @@ module BxBlockGroups
     def edit; end
 
     def update
-      if @group.update(group_params)
+      if @group.present?
+         @group.update(group_params)
         render json: { message: 'Group was successfully updated.' }
       else
-        render :edit
+        render json: { message: 'Group not found.' }
       end
     end
 
@@ -211,7 +212,7 @@ module BxBlockGroups
         @group.destroy
         render json: { message: 'Group was successfully destroyed.' }
       else  
-        render json: { message: 'Group was successfully destroyed.' }
+        render json: { message: 'Group not found' }
       end
     end
 
