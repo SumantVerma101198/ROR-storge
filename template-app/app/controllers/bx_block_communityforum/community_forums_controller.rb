@@ -70,11 +70,10 @@ module BxBlockCommunityforum
     end
 
     def current_user_community_forums
-      byebug
       if current_user.community_forums.present?
         render json: CommunityForumSerializer.new(current_user.community_forums).serializable_hash, status: :ok
       else
-        render json: { message: 'Your forums are empty' }, status: :ok
+        render json: { message: 'The forums are empty' }, status: :ok
       end
     end
 
@@ -92,17 +91,16 @@ module BxBlockCommunityforum
         sorted_forums = current_user.community_forums.order(created_at: :desc)
         render json: CommunityForumSerializer.new(sorted_forums).serializable_hash, status: :ok
       else
-        render json: { message: 'Your forums are empty' }, status: :ok
+        render json: { message: 'Forums are empty' }, status: :ok
       end
     end
 
     def sort_by_oldest
-      byebug
       if current_user.community_forums.present?
         sorted_forums = current_user.community_forums.order(created_at: :asc)
         render json: CommunityForumSerializer.new(sorted_forums).serializable_hash, status: :ok
       else
-        render json: { message: 'Your forums are empty' }, status: :ok
+        render json: { message: 'There are no forums' }, status: :ok
       end
     end
 

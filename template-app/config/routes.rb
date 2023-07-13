@@ -155,5 +155,7 @@ Rails.application.routes.draw do
     get '/sort_by_name', to: 'community_forums#sort_by_name'
     get '/sort_by_newest', to: 'community_forums#sort_by_newest'
     get '/sort_by_oldest', to: 'community_forums#sort_by_oldest'
+    put '/accept', to: 'community_joins#accept'
+    put '/reject', to: 'community_joins#reject'
   end
 end
