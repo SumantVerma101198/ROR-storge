@@ -5,6 +5,9 @@ module AccountBlock
     self.table_name = :accounts
 
     include Wisper::Publisher
+
+   
+
     has_many :messages, class_name: "BxBlockChat::ChatMessage"
 
     has_many :user_categories, class_name: "BxBlockCategories::UserCategory"
@@ -29,7 +32,8 @@ module AccountBlock
 
     has_many :invitations, class_name: 'BxBlockSettings::Invitation', foreign_key: 'account_id'
     has_many :events, class_name: 'BxBlockSettings::Event', through: :invitations
-
+    has_many :invitations, class_name: "BxBlockGroups::Invitation", dependent: :destroy
+    has_many :groups, through: :invitations, class_name: "BxBlockGroups::Group"
     scope :active, -> { where(activated: true) }
     scope :existing_accounts, -> { where(status: ["regular", "suspended"]) }
 
