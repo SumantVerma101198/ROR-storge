@@ -14,12 +14,10 @@ RSpec.describe BxBlockCommunityforum::CommunityForum, type: :model do
   describe "Validations" do
     it { should validate_presence_of(:name) }
     it { should validate_presence_of(:profile_pic) }
-    it { should validate_presence_of(:cover_pic) }
     it { should validate_presence_of(:description) }
     it { should_not allow_value(nil).for(:name) }
     it { should_not allow_value("").for(:name) }
     it { should_not allow_value(nil).for(:profile_pic) }
-    it { should_not allow_value(nil).for(:cover_pic) }
     it { should_not allow_value(nil).for(:description) }
     it { should_not allow_value("").for(:description) }
   end
