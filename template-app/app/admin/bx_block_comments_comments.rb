@@ -28,7 +28,7 @@ ActiveAdmin.register BxBlockComments::Comment, as: 'comments' do
   end
 
   form do |f|
-    f.inputs 'Terms and Conditions' do
+    f.inputs 'comments' do
       f.input :account_id
       f.input :comment
       f.input :commentable_id
