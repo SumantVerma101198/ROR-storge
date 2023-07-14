@@ -18,5 +18,17 @@ module BxBlockChat
       )
       serializer.serializable_hash[:data]
     end
+
+    attribute :profile do |object, params|
+      host = params[:host] || ''
+      if object.profile.attached?
+        {
+          id: object.profile.id,
+          url: host + Rails.application.routes.url_helpers.rails_blob_url(
+            object.profile, only_path: true
+          )
+        }
+      end
+    end
   end
 end

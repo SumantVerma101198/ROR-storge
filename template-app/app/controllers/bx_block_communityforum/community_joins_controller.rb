@@ -111,7 +111,28 @@ module BxBlockCommunityforum
       end
     end
 
+    def invite
+      community = []
+      @community = BxBlockCommunityforum::CommunityForum.find_by(id: invite_params[:community_forum_id])
+      if @community.admin?(current_user)
+        invited_account_ids = JSON.parse(invite_params[:account_id]) rescue nil
+        if invited_account_ids.present?
+          invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
+          community.push(invited_accounts)
+          render json: { invited: invited_accounts.size, community: community }, status: :ok
+        else
+          render json: { message: "failed!" }, status: :unprocessable_entity
+        end
+      else
+        render json: { message: "Only admin can send invitation" }
+      end
+    end
+
     private
+
+    def invite_params
+      params.permit(:community_forum_id,:account_id)
+    end
 
     def community_params
       params.permit(:community_forum_id)
