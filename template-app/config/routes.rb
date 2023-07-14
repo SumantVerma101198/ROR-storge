@@ -151,11 +151,13 @@ Rails.application.routes.draw do
   # ----------------Community Forum-----------------
   namespace :bx_block_communityforum do
     resources :community_forums
+    resources :community_joins
     get '/current_user_community_forums', to: 'community_forums#current_user_community_forums'
     get '/sort_by_name', to: 'community_forums#sort_by_name'
     get '/sort_by_newest', to: 'community_forums#sort_by_newest'
     get '/sort_by_oldest', to: 'community_forums#sort_by_oldest'
     put '/accept', to: 'community_joins#accept'
     put '/reject', to: 'community_joins#reject'
+    post '/invite', to: 'community_joins#invite'
   end
 end
