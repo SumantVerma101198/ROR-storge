@@ -4,5 +4,6 @@ FactoryBot.define do
   	location { "Banglore" }
   	category {0}
   	start_time {"09:30 AM"}
+  	account_id {FactoryBot.create(:account).id}
   end
 end

@@ -32,18 +32,20 @@ ActiveAdmin.register BxBlockSettings::Event,  as: 'events' do
     column :account_id
     column :created_at
     column :updated_at
+    column :account_id
     actions
   end
 
   form do |f|
-    f.inputs 'Terms and Conditions' do
+    f.inputs 'Events' do
       f.input :name
       f.input :privacy
       f.input :location
       f.input :category
       f.input :link
       f.input :start_time
-      f.input :start_date, input_html: { value: 'BxBlockPosts::Post' }
+      f.input :start_date
+      f.input :account_id
     end
     f.actions
   end

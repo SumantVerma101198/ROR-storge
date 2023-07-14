@@ -35,8 +35,14 @@ class BxBlockSettings::InvitationSerializer
   		event = BxBlockSettings::Event.find_by(id: event_id)
   		accounts_attending_event = event.accounts
   		current_user = params[:current_user]
-  		friend_count = accounts_attending_event.joins(:friendships).where('friendships.friend_id = ?', current_user.id).count
+      friend_count = accounts_attending_event.joins(:friendships).where('friendships.account_id = ? OR friendships.friend_id = ?', current_user.id, current_user.id).count
   		friend_count
     end
 end
+
+    attribute "event_host" do |object,params|
+      if object.event.present?
+        object.event.account
+      end
+    end
 end
