@@ -77,16 +77,29 @@ module BxBlockGroups
     end
 
     def show
-      if @group.blank?
-        render json: { errors: [{ group: 'Not found' }] }, status: :not_found
-      else
-        render json: { message: 'Group', Group: @group }
-      end
+      account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: @group.id).pluck(:account_id)
+      members = @group.accounts.where(id: account_ids)
+      found_member = members.find { |account| account.id == current_user.id }
+      posts = @group.group_posts
+      if found_member
+        group_data = {
+        id: @group.id,
+        name: @group.name,
+        image: url_for(@group.image),
+        member_count: members.count,
+        post_count: posts.count,
+        members: members.map { |member| { id: member.id, name: member.first_name } },
+        posts: posts.map { |post| { id: post.id, content: post.content, images: post.images.map { |image| url_for(image) } , videos: post.videos.map { |video| url_for(video) }} }
+      }
+    
+      render json: { message: 'Group information', group: group_data }
+    else 
+      render json: { message: 'You are not a member of this group' }, status: :unprocessable_entity
     end
+  end
 
     def new
       @group = Group.new
-      # @group.group_memberships.build
     end
 
     def create
@@ -95,9 +108,8 @@ module BxBlockGroups
       if @group.save
         invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account_id: current_user.id, status: 1,
                                                       is_admin: true)
-        @group.update(admin: true)
         invite_accounts(params[:account_ids]) if params[:account_ids].present?
-        render json: { message: 'Group was successfully created and invitations were sent.' }
+        render json: GroupSerializer.new(@group).serializable_hash, status: :ok
       else
         render json: { errors: @group.errors }, status: :unprocessable_entity
       end
@@ -128,14 +140,39 @@ module BxBlockGroups
         if invitation.present?
           requested_accounts << invitation.account_id
         else
-          BxBlockGroups::Invitation.create(group_id: group_id, account: account)
+          @invitations = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
           # Push notification logic
         end
       end
 
-      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts }
+      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts , invitation: @invitations }
     end
 
+    def create_post
+      @group = Group.find(params[:id])
+      @post = @group.group_posts.new(post_params)
+      @post.images.attach(params[:images])
+      @post.videos.attach(params[:videos])
+
+      
+      account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: @group.id).pluck(:account_id)
+      accounts = @group.accounts.where(id: account_ids)
+      
+      found_member = accounts.find { |account| account.id == current_user.id }
+      
+      if found_member
+        @post.account = current_user
+        if @post.save
+          render json: BxBlockGroups::GroupPostSerializer.new(@post), status: :created
+        else
+          render json: { errors: @post.errors }, status: :unprocessable_entity
+        end
+      else
+        render json: { message: 'You are not a member of this group' }, status: :unprocessable_entity
+      end
+    end
+    
+    
     def mute
       group = Group.find(params[:id])
 
@@ -201,7 +238,7 @@ module BxBlockGroups
     def update
       if @group.present?
          @group.update(group_params)
-        render json: { message: 'Group was successfully updated.' }
+        render json: { message: 'Group was successfully updated.',group: @group }
       else
         render json: { message: 'Group not found.' }
       end
@@ -257,6 +294,10 @@ module BxBlockGroups
 
     def group_params
       params.permit(:name)
+    end
+
+    def post_params
+      params.permit(:content)
     end
     #  def group_update_params
     #       params.require(:group).permit(:name, account_ids: [])
