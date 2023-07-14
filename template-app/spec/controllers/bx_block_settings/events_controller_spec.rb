@@ -5,14 +5,14 @@ describe BxBlockSettings::EventController, :type => :controller do
 	 before(:all) do 
       @account = FactoryBot.create(:account)
       @token = BuilderJsonWebToken.encode(@account.id)
-      @event = FactoryBot.create(:event)
+      @event = FactoryBot.create(:event, account_id: @account.id)
       @event.accounts << @account
      end
 
     describe '/bx_block_settings/events' do
     	it 'should able to create a event' do
     		request.headers.merge! ({ token: @token })
-    		post :create, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "09:30 AM"}
+    		post :create, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "09:30 AM", account_id: @account.id}
     		expect(response).to have_http_status(:created)
     	end
     end
