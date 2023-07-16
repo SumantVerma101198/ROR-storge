@@ -141,9 +141,121 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
 
         controller.instance_variable_set(:@token, token)
 
-        expect(controller).to receive(:render).with(json: {errors: [{message: "Please login again."}]}, status: :unprocessable_entity)
+        expect(controller).to receive(:render).with(json: { errors: [{ message: "Please login again."}] }, status: :unprocessable_entity)
 
         controller.current_user
+      end
+    end
+  end
+
+  describe "#current_user_community_forums" do
+    context "when current user have community forums" do
+      let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
+      let!(:community_forum2) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 2.day.ago) }
+
+      before do
+        allow(controller).to receive(:current_user).and_return(@user)
+      end
+
+      it "users community forum sorting by name" do
+        @user.community_forums << community_forum1
+        @user.community_forums << community_forum2
+        get :current_user_community_forums, params: { token: @token }
+        expect(response).to have_http_status(200)
+      end
+    end
+
+    context "when current user have no community forums" do
+      let!(:community_forum) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id, profile_pic: valid_image, cover_pic: valid_image) }
+
+      it "no forums of current user" do
+        put :current_user_community_forums, params: { token: @token }
+        expect(response).to have_http_status(200)
+      end
+    end
+  end
+
+  describe "#sort_by_name" do
+    context "sorting community forum by name" do
+      let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
+      let!(:community_forum2) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 2.day.ago) }
+
+      before do
+        allow(controller).to receive(:current_user).and_return(@user)
+      end
+
+      it "users community forum sorting by name" do
+        @user.community_forums << community_forum1
+        @user.community_forums << community_forum2
+        get :sort_by_name, params: { token: @token }
+        expect(response).to have_http_status(200)
+      end
+    end
+
+    context "not sorting community forum by name" do
+      let!(:community_forum) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id, profile_pic: valid_image, cover_pic: valid_image) }
+
+      it "users community forum not sorting by name" do
+        get :sort_by_name, params: { token: @token, id: community_forum.id }
+        expect(response).to have_http_status(200)
+      end
+    end
+  end
+
+  describe "#sort_by_newest" do
+    context "sorting community forum by newest created" do
+      let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
+      let!(:community_forum2) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 2.day.ago) }
+
+      before do
+        allow(controller).to receive(:current_user).and_return(@user)
+      end
+
+      it "users community forum sorting by newest created" do
+        @user.community_forums << community_forum1
+        @user.community_forums << community_forum2
+        get :sort_by_newest, params: { token: @token }
+        expect(response).to have_http_status(200)
+      end
+    end
+
+    context "not sorting community forum by newest created" do
+      let!(:community_forum) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id, profile_pic: valid_image, cover_pic: valid_image) }
+
+      it "users community forum not sorting by newest created" do
+        get :sort_by_newest, params: { token: @token, id: community_forum.id }
+        expect(response).to have_http_status(200)
+      end
+    end
+  end
+
+  describe "#sort_by_oldest" do
+    context "not sorting community forum by oldest created" do
+      let!(:community_forum) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id, profile_pic: valid_image, cover_pic: valid_image) }
+
+      it "users community forum not sorting by oldest created" do
+        get :sort_by_oldest, params: { token: @token, id: community_forum.id }
+        expect(response).to have_http_status(200)
+      end
+    end
+
+    context "sorting community forum by oldest created" do
+      let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
+      let!(:community_forum2) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 2.day.ago) }
+
+      before do
+        allow(controller).to receive(:current_user).and_return(@user)
+      end
+
+      it "users community forum sorting by oldest created" do
+        @user.community_forums << community_forum1
+        @user.community_forums << community_forum2
+        get :sort_by_oldest, params: { token: @token }
+        expect(response).to have_http_status(200)
       end
     end
   end

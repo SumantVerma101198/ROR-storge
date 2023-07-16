@@ -5,6 +5,9 @@ module BxBlockCommunityforum
         :name,
         :description,
         :topics,
+        :labels_or_tags,
+        :forum_category,
+        :privacy,
         :created_at,
         :updated_at
     ]

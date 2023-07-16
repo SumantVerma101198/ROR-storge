@@ -4,7 +4,8 @@ module BxBlockSettings
 	 def create
       @event = Event.new(event_params)
       invited_account_ids = JSON.parse(params[:invited_account_ids]) rescue nil
-      	invited_account_ids << current_user.id
+      	# invited_account_ids << current_user.id
+        @event.account_id = current_user.id
       if invited_account_ids.present?
       	invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
       end
