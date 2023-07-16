@@ -133,6 +133,7 @@ module BxBlockGroups
       group_id = params[:group_id]
       accounts = AccountBlock::Account.where(id: account_ids)
       requested_accounts = []
+      invitations = [] 
 
       accounts.each do |account|
         invitation = BxBlockGroups::Invitation.find_by(group_id: group_id, account_id: account.id)
@@ -140,12 +141,12 @@ module BxBlockGroups
         if invitation.present?
           requested_accounts << invitation.account_id
         else
-          @invitations = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
+          invitation = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
+          invitations << invitation
           # Push notification logic
         end
       end
-
-      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts , invitation: @invitations }
+      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts, invitations: invitations }
     end
 
     def create_post
@@ -299,8 +300,6 @@ module BxBlockGroups
     def post_params
       params.permit(:content)
     end
-    #  def group_update_params
-    #       params.require(:group).permit(:name, account_ids: [])
-    #     end
+   
   end
 end

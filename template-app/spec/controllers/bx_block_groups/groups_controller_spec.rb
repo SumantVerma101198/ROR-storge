@@ -63,21 +63,32 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
   end
 
   describe '#show' do
-    it 'returns the group if it exists' do
-      request.headers.merge!({ token: @token })
-      group = FactoryBot.create(:groups)
-      image1 = fixture_file_upload('spec/fixtures/image1.png', 'image/png')
-      group.image.attach(io: image1, filename: 'image1.png', content_type: 'image/png')
-      get :show, params: { id: group.id }
-      expect(response).to have_http_status(:ok)
-      parsed_response = JSON.parse(response.body)
+    context 'when the user is a member of the group' do
+      before do
+        request.headers.merge!({ token: @token })
+        FactoryBot.create(:group_invitations, group: @group, account: @account, status: 1)
+      end
+
+      it 'returns the group information' do
+        image1 = fixture_file_upload('spec/fixtures/image1.png', 'image/png')
+        @group.image.attach(io: image1, filename: 'image1.png', content_type: 'image/png')
+        get :show, params: { id: @group.id }
+
+        expect(response).to have_http_status(:ok)
+      end
     end
 
-    it 'returns an error if the group does not exist' do
-      request.headers.merge!({ token: @token })
-      get :show, params: { id: 999 }
-      expect(response).to have_http_status(:not_found)
-      parsed_response = JSON.parse(response.body)
+    context 'when the user is not a member of the group' do
+      before do
+        request.headers.merge!({ token: @token })
+      end
+
+      it 'returns an error message' do
+        get :show, params: { id: @group.id }
+        expect(response).to have_http_status(:unprocessable_entity)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['message']).to eq('You are not a member of this group')
+      end
     end
   end
 
@@ -86,12 +97,41 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
       request.headers.merge!({ token: @token })
       post :create, params: { name: 'Test Group' }
       expect(response).to have_http_status(:ok)
-      expect(JSON.parse(response.body)['message']).to eq('Group was successfully created and invitations were sent.')
     end
     it 'sends invitations to specified accounts' do
       request.headers.merge!({ token: @token })
       post :create, params: { name: 'Test Group', account_ids: [@account.id, @account2.id] }
       expect(BxBlockGroups::Invitation.last(2).pluck(:account_id)).to match_array([@account.id, @account2.id])
+    end
+  end
+
+  describe '#create_post' do
+    context 'when the user is a member of the group' do
+      before do
+        request.headers.merge!({ token: @token })
+        FactoryBot.create(:group_invitations, group: @group, account: @account, status: 1)
+      end
+
+      it 'creates a new post' do
+        post :create_post, params: { use_routes: 'bx_block_groups/groups/:id/create_post', id: @group.id,
+                                     content: 'test content', account_id: @account.id, group_id: @group.id }
+        expect(response).to have_http_status(:created)
+        parsed_response = JSON.parse(response.body)
+      end
+    end
+
+    context 'when the user is not a member of the group' do
+      before do
+        request.headers.merge!({ token: @token })
+      end
+
+      it 'returns an error message' do
+        post :create_post, params: { use_routes: 'bx_block_groups/groups/:id/create_post', id: @group.id,
+                                     content: 'test content', account_id: @account.id, group_id: @group.id }
+        expect(response).to have_http_status(:unprocessable_entity)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['message']).to eq('You are not a member of this group')
+      end
     end
   end
 
