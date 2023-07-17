@@ -12,12 +12,12 @@ RSpec.describe BxBlockChat::Chats::AddUserController, type: :controller do
 
   describe "#add" do
     it "will add users in group" do
-      post :add, params: { token: @token, accounts_id: [@account1.id, @account2.id], chat_id: @chat_room.id }
+      post :add, params: { token: @token, accounts_id: [@account1.id, @account2.id].to_json, chat_id: @chat_room.id }
       expect(response).to have_http_status(201)
     end
 
     it "will not add users in group" do
-      post :add, params:{ token: @token }
+      post :add, params: { token: @token, accounts_id: [0, 0].to_json }
       expect(response).to have_http_status(404)
     end
   end

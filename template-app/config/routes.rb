@@ -177,5 +177,7 @@ Rails.application.routes.draw do
     put '/accept', to: 'community_joins#accept'
     put '/reject', to: 'community_joins#reject'
     post '/invite', to: 'community_joins#invite'
+    get '/view_forums_admin', to: 'community_forums#view_forums_admin'
+    get '/view_forums_non_admin', to: 'community_forums#view_forums_non_admin'
   end
 end
