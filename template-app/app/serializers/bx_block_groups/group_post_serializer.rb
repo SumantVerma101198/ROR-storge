@@ -1,8 +1,7 @@
 # app/serializers/bx_block_groups/group_post_serializer.rb
 module BxBlockGroups
   class GroupPostSerializer < BuilderBase::BaseSerializer
-    attributes :id, :content
-
+    attributes :id, :content ,:group_id , :account_id
     attribute :images do |object, params|
       if object.images.attached?
         object.images.map do |img| 

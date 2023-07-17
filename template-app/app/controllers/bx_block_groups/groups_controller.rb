@@ -130,7 +130,7 @@ module BxBlockGroups
 
     def send_invite
       account_ids = params[:account_ids]
-      group_id = params[:group_id]
+      group_id = params[:id]
       accounts = AccountBlock::Account.where(id: account_ids)
       requested_accounts = []
       invitations = [] 
@@ -210,16 +210,16 @@ module BxBlockGroups
           invitation.update(status: 1)
           # @group = invitation.group
           # @group.accounts << invitation.account
-          render json: { message: 'Invitation accepted. User was successfully added to the group.' }
+          render json: { message: 'Invitation accepted. User was successfully added to the group.' , invitation: invitation}
         elsif status.to_i == 2
           invitation.update(status: 2)
-          render json: { message: 'invitations rejected by user.' }
+          render json: { message: 'invitations rejected by user.',invitation: invitation }
         elsif status.to_i == 3
           invitation.update(status: nil)
-          render json: { message: 'Request rejection undone.' }
+          render json: { message: 'Request rejection undone.',invitation: invitation }
         end
       else
-        render json: { message: 'invalid invitations.' }
+        render json: { message: 'invalid invitations.'}
       end
     end
 
@@ -259,33 +259,11 @@ module BxBlockGroups
 
       if @group.accounts.include?(current_user)
         @group.accounts.delete(current_user)
-        render json: { message: 'You have left the group.' }
+        render json: { message: 'You have left the group.' ,group: @group }
       else
         render json: { message: 'You are not a member of the group.' }, status: :unprocessable_entity
       end
     end
-
-    # def add_member
-    #   account = AccountBlock::Account.find(params[:account_id])
-
-    #   if @group.accounts.include?(account)
-    #     redirect_to @group, alert: 'User is already a member of the group.'
-    #   else
-    #     @group.accounts << account
-    #     redirect_to @group, notice: 'User was successfully added to the group.'
-    #   end
-    # end
-
-    # def remove_member
-    #   account = AccountBlock::Account.find(params[:account_id])
-
-    #   if @group.members.include?(account)
-    #     @group.accounts.delete(account)
-    #     redirect_to @group, notice: 'User was successfully removed from the group.'
-    #   else
-    #     redirect_to @group, alert: 'User is not a member of the group.'
-    #   end
-    # end
 
     private
 
