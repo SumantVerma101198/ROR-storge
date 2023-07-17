@@ -104,7 +104,23 @@ module BxBlockCommunityforum
       end
     end
 
+    def view_forums_admin
+      all_forums = BxBlockCommunityforum::CommunityForum.all
+      render json: CommunityForumSerializer.new(all_forums).serializable_hash, status: :ok
+    end
+
+    def view_forums_non_admin
+      all_forums = BxBlockCommunityforum::CommunityForum.select { |forum| !forum.admin?(current_user) }
+      render json: CommunityForumSerializer.new(all_forums).serializable_hash, status: :ok
+    end
+
     private
+
+    def post_params
+      params.require(:data)
+            .require(:attributes)
+            .permit(:message, :body, :mention, :account_id, :location, :community_forum_id, images: [], attachments: [])
+    end
 
     def community_params
       params.require(:data).require(:attributes).permit(
