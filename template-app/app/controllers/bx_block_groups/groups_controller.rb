@@ -208,8 +208,6 @@ module BxBlockGroups
       if invitation.present?
         if status.to_i == 1
           invitation.update(status: 1)
-          # @group = invitation.group
-          # @group.accounts << invitation.account
           render json: { message: 'Invitation accepted. User was successfully added to the group.' , invitation: invitation}
         elsif status.to_i == 2
           invitation.update(status: 2)

@@ -6,5 +6,6 @@ module BxBlockGroups
     has_many :group_posts, class_name: "BxBlockGroups::GroupPost", dependent: :destroy
     has_one_attached :image
     attribute :muted, :boolean
+    validates :name, uniqueness: true
   end
 end
