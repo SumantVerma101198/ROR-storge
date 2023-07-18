@@ -3,7 +3,8 @@ module BxBlockChat
     class AddUserController < ApplicationController
       def add
         @new_cats = []
-        accounts = AccountBlock::Account.where(id: params[:accounts_id])
+        accounts_id = JSON.parse(params[:accounts_id])
+        accounts = AccountBlock::Account.where(id: accounts_id)
         if accounts.present?
           accounts.each do |account|
             chat_user = BxBlockChat::AccountsChatsBlock.new(chat_id: params[:chat_id],
@@ -21,13 +22,6 @@ module BxBlockChat
           not_found
         end
       end
-
-      # def index
-      #   subscriptions = AccountBlock::Account.find(current_user.id)&.subscriptions&.order(id: :desc)
-      #   account_ids = subscriptions.includes("subscrible").pluck("accounts.id")
-      #   @accounts = AccountBlock::Account.where(id: account_ids)
-      #   render json: ::AccountBlock::AccountSerializer.new(@accounts, meta: {}).serializable_hash, status: :ok
-      # end
     end
   end
 end
