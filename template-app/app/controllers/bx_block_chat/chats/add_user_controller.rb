@@ -16,8 +16,7 @@ module BxBlockChat
               return render json: {errors: chat_user.errors}, status: :unprocessable_entity
             end
           end
-
-          render json: ChatOnlySerializer.new(@new_cats, meta: {}).serializable_hash, status: :created
+          render json: ChatOnlySerializer.new(@new_cats.first, meta: {}).serializable_hash, status: :created
         else
           not_found
         end
