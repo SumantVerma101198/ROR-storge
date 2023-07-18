@@ -1,5 +1,7 @@
 ActiveAdmin.register BxBlockSettings::Event,  as: 'events' do 
 
+   actions :index, :show, :destroy
+
    permit_params :name, :start_date, :start_time, :privacy, :category, :location, :link, :details, :deleted, :account_id
 
    show do

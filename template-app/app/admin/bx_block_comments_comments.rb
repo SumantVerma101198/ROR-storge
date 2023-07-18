@@ -1,6 +1,7 @@
 ActiveAdmin.register BxBlockComments::Comment, as: 'comments' do
 
- 
+  actions :index, :show, :destroy
+  
   permit_params :account_id, :commentable_id, :commentable_type, :comment, :parent_id
 
   show do
