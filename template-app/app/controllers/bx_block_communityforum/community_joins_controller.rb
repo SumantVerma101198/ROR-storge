@@ -6,12 +6,13 @@ module BxBlockCommunityforum
     def index
       if @community.nil?
         render json: { message: 'Community does not exist' }, status: :not_found
-      end
-      if @community.admin?(current_user)
-        pending_requests = @community.join_requests.pending
-        render json: CommunityJoinSerializer.new(pending_requests).serializable_hash, status: :ok
       else
-        render json: { message: 'Only admin can view pending requests' }, status: :unprocessable_entity
+        if @community.admin?(current_user)
+          pending_requests = @community.join_requests.pending
+          render json: CommunityJoinSerializer.new(pending_requests).serializable_hash, status: :ok
+        else
+          render json: { message: 'Only admin can view pending requests' }, status: :unprocessable_entity
+        end
       end
     end
 
@@ -92,26 +93,28 @@ module BxBlockCommunityforum
       end
     end
 
-    def follow
-      if @community.nil?
-        render json: { message: 'Community does not exist' }, status: :not_found
-      end
-
-      if @community.joined?(current_user)
-        com_join = @community.join_requests.find_by(account_id: @current_user.id)
-        if com_join.followed
-          com_join.update(followed: false)
-          render json: { message: 'Unfollowed the community' }, status: :ok
+    def invite
+      community = []
+      @community = BxBlockCommunityforum::CommunityForum.find_by(id: invite_params[:community_forum_id])
+      if @community.admin?(current_user)
+        invited_account_ids = JSON.parse(invite_params[:account_id]) rescue nil
+        if invited_account_ids.present?
+          invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
+          community.push(invited_accounts)
+          render json: { invited: invited_accounts.size, community: community }, status: :ok
         else
-          com_join.update(followed: true)
-          render json: { message: 'Followed the community' }, status: :ok
+          render json: { message: "Failed!" }, status: :unprocessable_entity
         end
       else
-        render json: { message: 'Join the community before following' }, status: :unprocessable_entity
+        render json: { message: "Only admin can send invitation" }
       end
     end
 
     private
+
+    def invite_params
+      params.permit(:community_forum_id,:account_id)
+    end
 
     def community_params
       params.permit(:community_forum_id)

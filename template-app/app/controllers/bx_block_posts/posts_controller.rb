@@ -83,7 +83,7 @@ module BxBlockPosts
     def post_params
       params.require(:data)
             .require(:attributes)
-            .permit(:message, :body, :mention, :account_id, :set_location_id, images: [], attachments: [])
+            .permit(:message, :body, :mention, :account_id, :location, :set_location_id, images: [], attachments: [])
     end
 
     def search_params

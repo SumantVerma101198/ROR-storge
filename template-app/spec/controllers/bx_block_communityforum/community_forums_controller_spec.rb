@@ -259,4 +259,26 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
       end
     end
   end
+
+  describe "#view_forums_admin" do
+    let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
+    context "show forums for admin" do
+      it "will show all forum for admin user" do
+        get :view_forums_admin, params: { token: @token }
+        expect(response).to have_http_status(200)
+      end
+    end
+  end
+
+  describe "#view_forums_non_admin" do
+    let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
+    context "show forums for non admin" do
+      it "will show all forum for non admin user" do
+        get :view_forums_non_admin, params: { token: @token }
+        expect(response).to have_http_status(200)
+      end
+    end
+  end
 end
