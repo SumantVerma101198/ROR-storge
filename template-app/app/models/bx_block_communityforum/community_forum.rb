@@ -4,10 +4,11 @@ module BxBlockCommunityforum
 
     default_scope { where(status: 'regular') }
 
-    validates :name, :profile_pic, :description, presence: true, allow_blank: false
+    validates :name, :description, presence: true, allow_blank: false
 
     has_one_attached :profile_pic, dependent: :destroy
     has_one_attached :cover_pic, dependent: :destroy
+    has_many_attached :images, dependent: :destroy
 
     has_many :community_forum_posts, class_name: 'BxBlockCommunityforum::CommunityForumPost', dependent: :destroy
     has_many :posts, through: :community_forum_posts, class_name: 'BxBlockPosts::Post', dependent: :destroy

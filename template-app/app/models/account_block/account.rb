@@ -35,6 +35,8 @@ module AccountBlock
     has_many :events, class_name: 'BxBlockSettings::Event', through: :invitations
     has_many :group_invitations, class_name: "BxBlockGroups::Invitation", dependent: :destroy
     has_many :groups, through: :group_invitations, class_name: "BxBlockGroups::Group"
+
+    has_many :add_stories, class_name: "BxBlockAddStory::AddStory"
     scope :active, -> { where(activated: true) }
     scope :existing_accounts, -> { where(status: ["regular", "suspended"]) }
 

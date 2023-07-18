@@ -80,7 +80,7 @@ module BxBlockChat
     private
 
     def chat_params
-      params.require(:chat).permit(:name)
+      params.require(:chat).permit(:name, :profile)
     end
 
     def search_params

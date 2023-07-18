@@ -10,7 +10,7 @@ module BxBlockPosts
     ]
 
       attributes :location do |object|
-        object&.set_location
+        object.location
       end
 
     attribute :model_name do |object|
@@ -23,7 +23,6 @@ module BxBlockPosts
 
     attribute :images do |object, params|
       host = params[:host] || ''
-
       if object.images.attached?
         object.images.map { |image|
           {
