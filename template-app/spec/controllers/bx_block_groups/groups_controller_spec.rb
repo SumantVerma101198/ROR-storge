@@ -45,8 +45,8 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
     it 'returns group information' do
       request.headers.merge!({ token: @token })
       group = FactoryBot.create(:groups)
-      image1 = fixture_file_upload('spec/fixtures/image1.png', 'image/png')
-      group.image.attach(io: image1, filename: 'image1.png', content_type: 'image/png')
+      image1 = fixture_file_upload('spec/fixtures/image1.png')
+      group.image.attach(io: image1, filename: 'image1.png')
       get :group_info, params: { id: group.id }
       expect(response).to have_http_status(:ok)
       parsed_response = JSON.parse(response.body)
@@ -70,8 +70,8 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
       end
 
       it 'returns the group information' do
-        image1 = fixture_file_upload('spec/fixtures/image1.png', 'image/png')
-        @group.image.attach(io: image1, filename: 'image1.png', content_type: 'image/png')
+        image1 = fixture_file_upload('spec/fixtures/image1.png')
+        @group.image.attach(io: image1, filename: 'image1.png')
         get :show, params: { id: @group.id }
 
         expect(response).to have_http_status(:ok)
@@ -83,7 +83,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
         request.headers.merge!({ token: @token })
       end
 
-      it 'returns an error message' do
+      it 'returns an error message when user is not member of group' do
         get :show, params: { id: @group.id }
         expect(response).to have_http_status(:unprocessable_entity)
         parsed_response = JSON.parse(response.body)
@@ -109,7 +109,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
     context 'when the user is a member of the group' do
       before do
         request.headers.merge!({ token: @token })
-        FactoryBot.create(:group_invitations, group: @group, account: @account, status: 1)
+        FactoryBot.create(:group_invitations, group_id: @group.id, account_id: @account.id, status: 1)
       end
 
       it 'creates a new post' do
@@ -125,7 +125,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
         request.headers.merge!({ token: @token })
       end
 
-      it 'returns an error message' do
+      it 'returns an error message when unknown member creates group post' do
         post :create_post, params: { use_routes: 'bx_block_groups/groups/:id/create_post', id: @group.id,
                                      content: 'test content', account_id: @account.id, group_id: @group.id }
         expect(response).to have_http_status(:unprocessable_entity)
@@ -155,7 +155,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
         request.headers.merge!({ token: @token })
         allow(controller).to receive(:check_is_admin).and_return(false)
       end
-      it 'returns an error message' do
+      it 'returns an error message when user is not admin' do
         account_ids = [@account.id, @account2.id]
         expect(response).to have_http_status(:ok)
       end
@@ -331,7 +331,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
         expect(parsed_response['message']).to eq('Group was successfully destroyed.')
       end
 
-      it 'returns an error message' do
+      it 'returns an error message if user is not group admin' do
         non_existing_group_id = 999
         request.headers.merge!({ token: @token })
         delete :destroy, params: { id: non_existing_group_id }
