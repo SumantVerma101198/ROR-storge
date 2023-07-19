@@ -43,6 +43,7 @@ Rails.application.routes.draw do
         delete 'leave_group', action: 'leave_group', as: 'leave_group'
         post 'send_invite', action: 'send_invite',as: 'send_invite'
         get 'group_info', to: 'groups#group_info'
+        post 'create_post', action: 'create_post', as: 'create_post'
         put 'mute'
         put 'unmute' 
       end
