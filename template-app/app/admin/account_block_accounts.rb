@@ -33,7 +33,7 @@ ActiveAdmin.register AccountBlock::Account, as: 'Users' do
   push_notifications.destroy_all if push_notifications.present?
   account.delete
   group.destroy_all if group.present?
-  redirect_to admin_accounts_path, notice: "Account deleted successfully."
+  redirect_to admin_users_path, notice: "Account deleted successfully."
 end
 
  batch_action :destroy, confirm: "Are you sure you want to delete these accounts?" do |selected_ids|
@@ -49,7 +49,7 @@ end
     group.destroy_all if group.present?
   end
 
-  redirect_to admin_accounts_path, notice: "Selected accounts have been deleted successfully."
+  redirect_to admin_users_path, notice: "Selected accounts have been deleted successfully."
 end
 
 
