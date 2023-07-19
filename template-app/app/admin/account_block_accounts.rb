@@ -1,7 +1,7 @@
 ActiveAdmin.register AccountBlock::Account, as: 'Users' do
   # menu priority: 0
   # menu false
-  actions :index, :show, :destroy, :create
+  actions :index, :show, :destroy
 
   permit_params :first_name, :last_name, :full_phone_number, :country_code, :phone_number, :email, :activated, :device_id, :unique_auth_id, :password_digest, :type, :user_name, :platform, :user_type, :app_language_id, :last_visit_at, :is_blacklisted, :suspend_until, :status, :full_name, :role_id, :gender, :date_of_birth, :age, :terms_and_condition, :place, :bio, :is_private
   
