@@ -6,7 +6,8 @@ module BxBlockPosts
         :body,
         :mention,
         :location,
-        :account_id
+        :account_id,
+        :tags
     ]
 
       attributes :location do |object|
