@@ -69,14 +69,6 @@ module BxBlockCommunityforum
       render json: ErrorSerializer.new(@community).serializable_hash, status: :unprocessable_entity
     end
 
-    def current_user_community_forums
-      if current_user.community_forums.present?
-        render json: CommunityForumSerializer.new(current_user.community_forums).serializable_hash, status: :ok
-      else
-        render json: { message: 'The forums are empty' }, status: :ok
-      end
-    end
-
     def sort_by_name
       if current_user.community_forums.present?
         sorted_forums = current_user.community_forums.order("name asc")
@@ -104,6 +96,14 @@ module BxBlockCommunityforum
       end
     end
 
+    def current_user_community_forums
+      if current_user.community_forums.present?
+        render json: CommunityForumSerializer.new(current_user.community_forums).serializable_hash, status: :ok
+      else
+        render json: { message: 'The forums are empty' }, status: :ok
+      end
+    end
+
     def view_forums_admin
       all_forums = BxBlockCommunityforum::CommunityForum.all
       render json: CommunityForumSerializer.new(all_forums).serializable_hash, status: :ok
@@ -114,12 +114,39 @@ module BxBlockCommunityforum
       render json: CommunityForumSerializer.new(all_forums).serializable_hash, status: :ok
     end
 
+    def non_admin_post_creation
+      if current_user.community_forums.present?
+        community_forum = current_user.community_forums.find(post_params[:community_forum_id])
+        filtered_post_params = post_params.except(:community_forum_id)
+
+        post = community_forum.posts.new(filtered_post_params)
+        post.save
+        render json: CommunityForumPostsSerializer.new(post).serializable_hash, status: :ok
+      else
+        render json: { message: 'Post can not be created because community forums not present' }, status: :ok
+      end
+    end
+
+    def admin_post_creation
+      community_forums = BxBlockCommunityforum::CommunityForum.all
+      if community_forums.present?
+        community_forum = community_forums.find(post_params[:community_forum_id])
+        filtered_post_params = post_params.except(:community_forum_id)
+
+        post = community_forum.posts.new(filtered_post_params)
+        post.save
+        render json: CommunityForumPostsSerializer.new(post).serializable_hash, status: :ok
+      else
+        render json: { message: 'Community forums are empty post can not be created' }, status: :ok
+      end
+    end
+
     private
 
     def post_params
       params.require(:data)
             .require(:attributes)
-            .permit(:message, :body, :mention, :account_id, :location, :community_forum_id, images: [], attachments: [])
+            .permit(:message, :body, :mention, :account_id, :location, :community_forum_id, images: [], attachments: [], tags: [])
     end
 
     def community_params

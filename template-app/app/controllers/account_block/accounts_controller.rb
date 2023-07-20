@@ -7,35 +7,8 @@ module AccountBlock
 
     def create
       case params[:data][:type] #### rescue invalid API format
-      when "sms_account"
-        validate_json_web_token
-
-        unless valid_token?
-          return render json: {errors: [
-            {token: "Invalid Token"}
-          ]}, status: :bad_request
-        end
-
-        begin
-          @sms_otp = SmsOtp.find(@token[:id])
-        rescue ActiveRecord::RecordNotFound => e
-          return render json: {errors: [
-            {phone: "Confirmed Phone Number was not found"}
-          ]}, status: :unprocessable_entity
-        end
-
-        params[:data][:attributes][:full_phone_number] =
-          @sms_otp.full_phone_number
-        @account = SmsAccount.new(jsonapi_deserialize(params))
-        @account.activated = true
-        if @account.save
-          render json: SmsAccountSerializer.new(@account, meta: {
-            token: encode(@account.id)
-          }).serializable_hash, status: :created
-        else
-          render json: {errors: format_activerecord_errors(@account.errors)},
-            status: :unprocessable_entity
-        end
+      # when "sms_account"
+      #   create_sms_account
 
       when "email_account"
         account_params =jsonapi_deserialize(params)
@@ -52,30 +25,23 @@ module AccountBlock
 
         @account = EmailAccount.new(jsonapi_deserialize(params))
         @account.platform = request.headers["platform"].downcase if request.headers.include?("platform")
-        if @account.save
+
+        if params[:data][:attributes][:terms_and_condition] == false
+          render json: { message: 'Please accept the terms and conditions'}
+        else
+          if @account.save
           render json: EmailAccountSerializer.new(@account, meta: {
             token: encode(@account.id)
           }).serializable_hash, status: :created
-        else
-          render json: { message: 'You have not accepted the terms and conditions or email id is not valid' }, status: 404
+          else
+            render json: { message: 'Email is invalid'}
+          end
         end
 
-      when "social_account"
-        @account = SocialAccount.new(jsonapi_deserialize(params))
-        @account.password = @account.email
-        if @account.save
-          render json: SocialAccountSerializer.new(@account, meta: {
-            token: encode(@account.id)
-          }).serializable_hash, status: :created
-        else
-          render json: {errors: format_activerecord_errors(@account.errors)},
-            status: :unprocessable_entity
-        end
-
+      # when "social_account"
+      #   create_social_account
       else
-        render json: {errors: [
-          {account: "Invalid Account Type"}
-        ]}, status: :unprocessable_entity
+        render json: { errors: [{ account: "Invalid Account Type" }] }, status: :unprocessable_entity
       end
     end
 

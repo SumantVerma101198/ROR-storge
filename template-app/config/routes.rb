@@ -180,5 +180,7 @@ Rails.application.routes.draw do
     post '/invite', to: 'community_joins#invite'
     get '/view_forums_admin', to: 'community_forums#view_forums_admin'
     get '/view_forums_non_admin', to: 'community_forums#view_forums_non_admin'
+    post '/non_admin_post_creation', to: 'community_forums#non_admin_post_creation'
+    post '/admin_post_creation', to: 'community_forums#admin_post_creation'
   end
 end

@@ -42,6 +42,27 @@ RSpec.describe AccountBlock::AccountsController, type: :controller do
       end
     end
 
+    context 'email account for terms and conditions' do
+      it 'when terms and condition is false' do
+        params = {
+          data: {
+            type: 'email_account',
+            attributes: {
+              user_name: 'johndoe12',
+              email: Faker::Internet.email,
+              password: '123456',
+              activated: true,
+              terms_and_condition: false,
+              is_private: true
+            }
+          }
+        }
+
+        post :create, params: params
+        expect(response).to have_http_status(200)
+      end
+    end
+
     context 'email exist' do
       it 'when email is already taken' do
         params = { data: { attributes: { user_name: 'test', email: account.email } } }
