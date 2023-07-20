@@ -1,8 +1,9 @@
 module BxBlockGroups
   class GroupsController < ApplicationController
+    require 'fcm'
     before_action :current_user
-    before_action :check_is_admin, only: [:send_invite, :destroy, :update]
-    before_action :set_group, only: %i[show edit update destroy group_info mute unmute check_is_admin]
+    before_action :check_is_admin, only: %i[send_invite destroy update]
+    before_action :set_group, only: %i[show edit update destroy group_info mute unmute check_is_admin send_invite]
 
     def index
       @groups = current_user.groups.includes(:accounts)
@@ -83,20 +84,20 @@ module BxBlockGroups
       posts = @group.group_posts
       if found_member
         group_data = {
-        id: @group.id,
-        name: @group.name,
-        image: url_for(@group.image),
-        member_count: members.count,
-        post_count: posts.count,
-        members: members.map { |member| { id: member.id, name: member.first_name } },
+          id: @group.id,
+          name: @group.name,
+          image: url_for(@group.image),
+          member_count: members.count,
+          post_count: posts.count,
+          members: members.map { |member| { id: member.id, name: member.first_name } },
         posts: posts.map { |post| { id: post.id, content: post.content, images: post.images.map { |image| url_for(image) } , videos: post.videos.map { |video| url_for(video) }} }
-      }
-    
-      render json: { message: 'Group information', group: group_data }
-    else 
-      render json: { message: 'You are not a member of this group' }, status: :unprocessable_entity
+        }
+
+        render json: { message: 'Group information', group: group_data }
+      else
+        render json: { message: 'You are not a member of this group' }, status: :unprocessable_entity
+      end
     end
-  end
 
     def new
       @group = Group.new
@@ -122,8 +123,12 @@ module BxBlockGroups
           invitation = BxBlockGroups::Invitation.find_by(group_id: @group.id, account_id: account.id)
           next if invitation.present?
 
-          BxBlockGroups::Invitation.create(group_id: @group.id, account: account)
-          # Push notification logic
+          invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account: account)
+
+          push_notification = BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
+            push_notificable_type: invitation.class.name,
+            account_id: invitation.account_id,
+            remarks: "You have a new group invitation from #{@group.name}")
         end
       end
     end
@@ -133,7 +138,7 @@ module BxBlockGroups
       group_id = params[:id]
       accounts = AccountBlock::Account.where(id: account_ids)
       requested_accounts = []
-      invitations = [] 
+      invitations = []
 
       accounts.each do |account|
         invitation = BxBlockGroups::Invitation.find_by(group_id: group_id, account_id: account.id)
@@ -143,10 +148,15 @@ module BxBlockGroups
         else
           invitation = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
           invitations << invitation
-          # Push notification logic
+
+          push_notification = BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
+            push_notificable_type: invitation.class.name,
+            account_id: invitation.account_id,
+            remarks: "You have a new group invitation from #{@group.name}")           
         end
       end
-      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts, invitations: invitations }
+      render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts,
+                     invitations: invitations }
     end
 
     def create_post
@@ -155,15 +165,18 @@ module BxBlockGroups
       @post.images.attach(params[:images])
       @post.videos.attach(params[:videos])
 
-      
       account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: @group.id).pluck(:account_id)
       accounts = @group.accounts.where(id: account_ids)
-      
+
       found_member = accounts.find { |account| account.id == current_user.id }
-      
+
       if found_member
         @post.account = current_user
         if @post.save
+          push_notification = BxBlockPushNotifications::PushNotification.create(push_notificable_id: @post.id,
+            push_notificable_type: @post.class.name,
+            account_id: @post.account_id,
+            remarks: "#{current_user.first_name} posted a post in a group ")
           render json: BxBlockGroups::GroupPostSerializer.new(@post), status: :created
         else
           render json: { errors: @post.errors }, status: :unprocessable_entity
@@ -172,26 +185,26 @@ module BxBlockGroups
         render json: { message: 'You are not a member of this group' }, status: :unprocessable_entity
       end
     end
-    
+
     
     def mute
       group = Group.find(params[:id])
-
-      if group.muted == true
+      group_member = BxBlockGroups::Invitation.find_by(group_id: group.id, account_id: current_user.id, status: 1)
+      if group_member.is_notification_enable == false
         render json: { message: 'group is already muted' }
       else
-        group.update(muted: true)
+        group_member.update(is_notification_enable: false)
         render json: { message: 'Group muted successfully.' }
       end
     end
 
     def unmute
       group = Group.find(params[:id])
-
-      if group.muted == false
+      group_member = BxBlockGroups::Invitation.find_by(group_id: group.id, account_id: current_user.id, status: 1)
+      if group_member.is_notification_enable == true
         render json: { message: 'group is already unmuted' }
       else
-        group.update(muted: false)
+        group_member.update(is_notification_enable: true)
         render json: { message: 'Group unmuted successfully.' }
       end
     end
@@ -208,26 +221,27 @@ module BxBlockGroups
       if invitation.present?
         if status.to_i == 1
           invitation.update(status: 1)
-          render json: { message: 'Invitation accepted. User was successfully added to the group.' , invitation: invitation}
+          render json: { message: 'Invitation accepted. User was successfully added to the group.',
+                         invitation: invitation }
         elsif status.to_i == 2
           invitation.update(status: 2)
-          render json: { message: 'invitations rejected by user.',invitation: invitation }
+          render json: { message: 'invitations rejected by user.', invitation: invitation }
         elsif status.to_i == 3
           invitation.update(status: nil)
-          render json: { message: 'Request rejection undone.',invitation: invitation }
+          render json: { message: 'Request rejection undone.', invitation: invitation }
         end
       else
-        render json: { message: 'invalid invitations.'}
+        render json: { message: 'invalid invitations.' }
       end
     end
 
     def check_is_admin
       @group = params[:id]
       invitation = BxBlockGroups::Invitation.find_by(group_id: @group.to_i, account_id: current_user.id, status: 1,
-                                                      is_admin: true)
+                                                     is_admin: true)
       unless invitation.present?
         render json: {
-          errors: [{message: "Only group admin has permission for this"}]
+          errors: [{ message: 'Only group admin has permission for this' }]
         }, status: :unprocessable_entity
       end
     end
@@ -236,8 +250,8 @@ module BxBlockGroups
 
     def update
       if @group.present?
-         @group.update(group_params)
-        render json: { message: 'Group was successfully updated.',group: @group }
+        @group.update(group_params)
+        render json: { message: 'Group was successfully updated.', group: @group }
       else
         render json: { message: 'Group not found.' }
       end
@@ -247,7 +261,7 @@ module BxBlockGroups
       if @group.present?
         @group.destroy
         render json: { message: 'Group was successfully destroyed.' }
-      else  
+      else
         render json: { message: 'Group not found' }
       end
     end
@@ -257,7 +271,7 @@ module BxBlockGroups
 
       if @group.accounts.include?(current_user)
         @group.accounts.delete(current_user)
-        render json: { message: 'You have left the group.' ,group: @group }
+        render json: { message: 'You have left the group.', group: @group }
       else
         render json: { message: 'You are not a member of the group.' }, status: :unprocessable_entity
       end
@@ -276,6 +290,5 @@ module BxBlockGroups
     def post_params
       params.permit(:content)
     end
-   
   end
 end

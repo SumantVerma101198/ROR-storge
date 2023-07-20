@@ -163,40 +163,70 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
   end
 
   describe '#mute' do
-    it 'mutes the group' do
-      request.headers.merge!({ token: @token })
-      put :mute, params: { id: @group.id }
-      expect(response).to have_http_status(:ok)
-      parsed_response = JSON.parse(response.body)
-      expect(parsed_response['message']).to eq('Group muted successfully.')
+    context 'when the group member is not muted' do
+      before do
+        request.headers.merge!({ token: @token })
+        invitation = create(:group_invitations, group: @group, account: @account, status: 1,
+                                                is_notification_enable: true)
+      end
+
+      it 'mutes the group member' do
+        post :mute, params: { id: @group.id }
+
+        expect(response).to have_http_status(:ok)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['message']).to eq('Group muted successfully.')
+      end
     end
 
-    it 'returns an error if the group is already muted' do
-      request.headers.merge!({ token: @token })
-      @group.update(muted: true)
-      put :mute, params: { id: @group.id }
-      expect(response).to have_http_status(:ok)
-      parsed_response = JSON.parse(response.body)
-      expect(parsed_response['message']).to eq('group is already muted')
+    context 'when the group member is already muted' do
+      before do
+        request.headers.merge!({ token: @token })
+        invitation = create(:group_invitations, group: @group, account: @account, status: 1,
+                                                is_notification_enable: false)
+      end
+
+      it 'returns an error message if already muted' do
+        post :mute, params: { id: @group.id }
+
+        expect(response).to have_http_status(:ok)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['message']).to eq('group is already muted')
+      end
     end
   end
 
   describe '#unmute' do
-    it 'returns an error if the group is already unmuted' do
-      request.headers.merge!({ token: @token })
-      @group.update(muted: false)
-      put :unmute, params: { id: @group.id }
-      expect(response).to have_http_status(:ok)
-      parsed_response = JSON.parse(response.body)
-      expect(parsed_response['message']).to eq('group is already unmuted')
+    context 'when the group member is muted' do
+      before do
+        request.headers.merge!({ token: @token })
+        invitation = create(:group_invitations, group: @group, account: @account, status: 1,
+                                                is_notification_enable: false)
+      end
+
+      it 'unmutes the group member' do
+        post :unmute, params: { id: @group.id }
+
+        expect(response).to have_http_status(:ok)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['message']).to eq('Group unmuted successfully.')
+      end
     end
-    it 'unmutes the group' do
-      request.headers.merge!({ token: @token })
-      @group.update(muted: true)
-      put :unmute, params: { id: @group.id }
-      expect(response).to have_http_status(:ok)
-      parsed_response = JSON.parse(response.body)
-      expect(parsed_response['message']).to eq('Group unmuted successfully.')
+
+    context 'when the group member is already unmuted' do
+      before do
+        request.headers.merge!({ token: @token })
+        invitation = create(:group_invitations, group: @group, account: @account, status: 1,
+                                                is_notification_enable: true)
+      end
+
+      it 'returns an error message if already unmuted' do
+        post :unmute, params: { id: @group.id }
+
+        expect(response).to have_http_status(:ok)
+        parsed_response = JSON.parse(response.body)
+        expect(parsed_response['message']).to eq('group is already unmuted')
+      end
     end
   end
 
