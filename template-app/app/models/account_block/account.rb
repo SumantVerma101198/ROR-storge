@@ -10,6 +10,7 @@ module AccountBlock
     has_many :group_posts, class_name: "BxBlockGroups::GroupPost"
 
     has_many :messages, class_name: "BxBlockChat::ChatMessage"
+    has_many :contacts, class_name: "BxBlockContact::Contact"
 
     has_many :user_categories, class_name: "BxBlockCategories::UserCategory"
     has_many :categories, through: :user_categories, class_name: "BxBlockCategories::Category"
