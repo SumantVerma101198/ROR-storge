@@ -3,7 +3,7 @@ module BxBlockCommunityforum
     attributes *[
         :id,
         :body,
-        :mention,
+        :tags,
         :location
     ]
     attribute :images do |object, params|
