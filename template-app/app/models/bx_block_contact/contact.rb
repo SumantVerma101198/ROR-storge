@@ -1,5 +1,6 @@
 module BxBlockContact
   class Contact < ApplicationRecord
-    # validates :email, presence: true
+    belongs_to :account, class_name: 'AccountBlock::Account'
+    validates :contact_number, length: { maximum: 12 }
   end
 end
