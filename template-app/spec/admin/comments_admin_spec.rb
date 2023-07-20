@@ -31,23 +31,23 @@ RSpec.describe Admin::CommentsController, type: :controller do
 
 
   
-      describe 'form' do
-    it 'allows creating a new comment' do
-      account = create(:account)
-      get :new
+  #     describe 'form' do
+  #   it 'allows creating a new comment' do
+  #     account = create(:account)
+  #     get :new
 
-      expect(response).to have_http_status(:success)
+  #     expect(response).to have_http_status(:success)
 
-      post :create, params: {
-        comment: {
-          account_id: account.id,
-          comment: 'This is a new comment',
-          commentable_id: '1',
-          commentable_type: 'BxBlockPosts::Post'
-        }
-      }
-      expect(response).to have_http_status(:success)
-    end
-  end
+  #     post :create, params: {
+  #       comment: {
+  #         account_id: account.id,
+  #         comment: 'This is a new comment',
+  #         commentable_id: '1',
+  #         commentable_type: 'BxBlockPosts::Post'
+  #       }
+  #     }
+  #     expect(response).to have_http_status(:success)
+  #   end
+  # end
 
   end

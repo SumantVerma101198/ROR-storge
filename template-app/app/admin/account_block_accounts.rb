@@ -1,0 +1,57 @@
+ActiveAdmin.register AccountBlock::Account, as: 'Users' do
+  # menu priority: 0
+  # menu false
+  actions :index, :show, :destroy
+
+  permit_params :first_name, :last_name, :full_phone_number, :country_code, :phone_number, :email, :activated, :device_id, :unique_auth_id, :password_digest, :type, :user_name, :platform, :user_type, :app_language_id, :last_visit_at, :is_blacklisted, :suspend_until, :status, :full_name, :role_id, :gender, :date_of_birth, :age, :terms_and_condition, :place, :bio, :is_private
+  
+  index do
+    selectable_column
+    id_column
+    column :first_name
+    column :last_name
+    column :email 
+    column :user_name
+    column :activated
+    column :created_at
+    column :updated_at
+    actions
+  end
+
+  filter :full_name
+  filter :email
+  filter :full_phone_number
+  filter :activated
+  filter :created_at
+
+  member_action :destroy, method: :delete do
+  account = AccountBlock::Account.find(params[:id])
+  comment = BxBlockComments::Comment.where(account_id: account.id)
+  push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: account.id)
+  group = BxBlockGroups::Invitation.where(account_id: account.id)
+  comment.destroy_all if comment.present? 
+  push_notifications.destroy_all if push_notifications.present?
+  account.delete
+  group.destroy_all if group.present?
+  redirect_to admin_users_path, notice: "Account deleted successfully."
+end
+
+ batch_action :destroy, confirm: "Are you sure you want to delete these accounts?" do |selected_ids|
+  accounts = AccountBlock::Account.where(id: selected_ids)
+  accounts.each do |account|
+    comment = BxBlockComments::Comment.where(account_id: account.id)
+    push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: account.id)
+    group = BxBlockGroups::Invitation.where(account_id: account.id)
+
+    comment.destroy_all if comment.present?
+    push_notifications.destroy_all if push_notifications.present?
+    account.delete
+    group.destroy_all if group.present?
+  end
+
+  redirect_to admin_users_path, notice: "Selected accounts have been deleted successfully."
+end
+
+
+  
+end
