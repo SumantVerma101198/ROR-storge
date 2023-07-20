@@ -25,6 +25,10 @@ module BxBlockLogin
         end
 
         output.on(:successful_login) do |account, token, refresh_token|
+        
+          account.device_token = params[:data][:attributes][:device_token]
+          account.save
+
           render json: {meta: {
             token: token,
             refresh_token: refresh_token,
