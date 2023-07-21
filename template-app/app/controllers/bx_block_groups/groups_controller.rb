@@ -125,7 +125,7 @@ module BxBlockGroups
 
           invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account: account)
 
-          push_notification = BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
+            BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
             push_notificable_type: invitation.class.name,
             account_id: invitation.account_id,
             remarks: "You have a new group invitation from #{@group.name}")
@@ -149,7 +149,7 @@ module BxBlockGroups
           invitation = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
           invitations << invitation
 
-          push_notification = BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
+            BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
             push_notificable_type: invitation.class.name,
             account_id: invitation.account_id,
             remarks: "You have a new group invitation from #{@group.name}")           
@@ -173,7 +173,7 @@ module BxBlockGroups
       if found_member
         @post.account = current_user
         if @post.save
-          push_notification = BxBlockPushNotifications::PushNotification.create(push_notificable_id: @post.id,
+            BxBlockPushNotifications::PushNotification.create(push_notificable_id: @post.id,
             push_notificable_type: @post.class.name,
             account_id: @post.account_id,
             remarks: "#{current_user.first_name} posted a post in a group ")
