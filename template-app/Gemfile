@@ -16,7 +16,8 @@ gem 'puma', '~> 4.1'
 gem 'email_verifier'
 # Use Active Storage variant
 # gem 'image_processing', '~> 1.2'
-
+gem 'fcm'
+gem 'dotenv-rails'
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin AJAX possible
 
 group :development, :test do
