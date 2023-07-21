@@ -163,7 +163,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
   end
 
   describe '#mute' do
-    context 'when the group member is not muted' do
+    context 'when the group member is not muted ' do
       before do
         request.headers.merge!({ token: @token })
         invitation = create(:group_invitations, group: @group, account: @account, status: 1,
@@ -179,7 +179,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
       end
     end
 
-    context 'when the group member is already muted' do
+    context 'when the group member is already muted ' do
       before do
         request.headers.merge!({ token: @token })
         invitation = create(:group_invitations, group: @group, account: @account, status: 1,
