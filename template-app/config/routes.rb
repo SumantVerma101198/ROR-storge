@@ -24,8 +24,10 @@ Rails.application.routes.draw do
   end
 
   namespace :bx_block_friendlist do
-    resources :friend_requests
+    resources :friend_requests 
+    resources :block_users
   end
+
 
   namespace :bx_block_landingpage do
     resources :landingpage_contents
