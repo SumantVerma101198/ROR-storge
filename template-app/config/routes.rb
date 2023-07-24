@@ -93,6 +93,7 @@ Rails.application.routes.draw do
     patch 'password', to: 'settings#password'
     patch 'deactivate', to: 'settings#deactivate'
     patch 'profile_update', to: "settings#update_profile"
+    get 'show_profile', to: "settings#show_profile"
   end
 
   # --------------------Contact US---------------

@@ -40,6 +40,14 @@ module BxBlockSettings
       @user = AccountBlock::Account.find_by(id: current_user.id)
     end
 
+    def show_profile
+      if @user.present?
+        render json: AccountBlock::AccountSerializer.new(@user).serializable_hash, status: :ok
+      else
+        render json: {errors: "account data does not exist"}, status: :ok
+      end
+    end
+
     private
 
     def setting_params
