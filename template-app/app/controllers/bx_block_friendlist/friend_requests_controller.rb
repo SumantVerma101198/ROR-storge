@@ -8,9 +8,13 @@ module BxBlockFriendlist
     def index
       @incoming_requests = FriendRequest.where(receiver: current_user)
       @outgoing_requests = FriendRequest.where(sender: current_user)
+      sender_id = @outgoing_requests.pluck(:sender_id).compact.first
+      friend_record = AccountBlock::Account.find_by(id: sender_id) if sender_id
+      mutual_friends = current_user.friends & friend_record.friends if friend_record
       render json: {
         incoming_requests: @incoming_requests,
-        outgoing_requests: @outgoing_requests
+        outgoing_requests: @outgoing_requests,
+        mutual_friends: mutual_friends
       }
     end
 
@@ -49,14 +53,14 @@ module BxBlockFriendlist
           @friend_request = FriendRequest.new(sender_id: current_user.id, receiver_id: receiver_id, status: status)
           if @friend_request.save
             push_notification(@friend_request)
-            render json: { message: 'Friend request sent.' }
+            render json: { message: 'Friend request sent.', friend_request: @friend_request}
           else
             render json: { error: 'Failed to send friend request.' }
           end
         else
           # Create Friendship directly
-         BxBlockFriendlist::Friendship.create(account_id: current_user.id, friend_id: receiver_id, status: 1)
-          render json: { message: 'Friendship created.' }
+          friendship = BxBlockFriendlist::Friendship.create(account_id: current_user.id, friend_id: receiver_id, status: 1)
+          render json: { message: 'Friendship created.',friendship: friendship}
         end
       rescue Exception => e
         render json: { errors: e.message },
@@ -84,18 +88,15 @@ module BxBlockFriendlist
         end
         if @request.update(request_params)
           if request_params[:status].to_i == 1
-            BxBlockFriendlist::Friendship.create(account_id: @request.sender_id, friend_id: @request.receiver_id,
+            friend = BxBlockFriendlist::Friendship.create(account_id: @request.sender_id, friend_id: @request.receiver_id,
                                                  status: @request.status)
             push_notification(@request)
-            render json: {
+            render json: {message: 'You are friends now' ,friend: friend}
 
-              message: 'You are friends now'
-            }
           elsif request_params[:status].to_i == 2
             push_notification(@request)
             @request.destroy
             render json: { message: 'Friend request declined' }
-
           end
         else
           render json: { errors: format_activerecord_errors(request.errors) },
