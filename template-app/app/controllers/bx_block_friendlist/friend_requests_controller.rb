@@ -34,6 +34,12 @@ module BxBlockFriendlist
             { message: 'You cannot follow yourself.' }
           ], success: false }, status: :unprocessable_entity
         end
+        
+        if blocked_by_current_user?(receiver_id)
+          return render json: { errors: [
+            { message: 'You need to unblock the receiver before sending a friend request.' }
+          ], success: false }, status: :unprocessable_entity
+        end
 
         if request_status.present? && !follow.present?
           return render json: { errors: [
@@ -137,6 +143,10 @@ module BxBlockFriendlist
            remarks: "#{@current_account.first_name} has declined your follow request "
       ) 
        end
+    end
+
+    def blocked_by_current_user?(receiver_id)
+      BxBlockFriendlist::BlockedUser.exists?(account_id: current_user.id, blocked_account_id: receiver_id)
     end
 
     def request_params
