@@ -18,9 +18,7 @@ module AccountBlock
         validator = EmailValidation.new(jsonapi_deserialize(params)['email'])
 
         if account || !validator.valid?
-          return render json: {errors: [
-            { account: "Email already taken" }
-          ]}, status: :unprocessable_entity
+          return render json: { message: 'Email already taken'}
         end
 
         @account = EmailAccount.new(jsonapi_deserialize(params))
@@ -34,7 +32,7 @@ module AccountBlock
             token: encode(@account.id)
           }).serializable_hash, status: :created
           else
-            render json: { message: 'Email is invalid'}
+            render json: { message: 'Email or username is invalid' }
           end
         end
 

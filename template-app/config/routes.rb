@@ -105,6 +105,7 @@ Rails.application.routes.draw do
   # ----------------Activity feed (add story)---------
   namespace :bx_block_add_story do
     resources :add_stories, only: [:index, :create, :show, :destroy, :update]
+    resources :create_add_stories, only: [:index, :create, :show, :destroy, :update]
   end
 
   namespace :bx_block_add_story do
