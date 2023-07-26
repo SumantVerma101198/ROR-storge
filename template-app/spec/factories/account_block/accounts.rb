@@ -6,5 +6,6 @@ FactoryBot.define do
     password { 'Test@123' }
     terms_and_condition { true }
     is_private { true }
+    user_name { Faker::Internet.username }
   end
 end

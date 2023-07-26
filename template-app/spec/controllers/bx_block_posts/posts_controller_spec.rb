@@ -29,7 +29,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
             type: 'post',
             attributes: {
               body: "This is body",
-              mention: "@mention",
+              tags: "@mention",
               account_id: email_account.id
             }
           }
@@ -44,7 +44,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           data: {
             type: 'post',
             attributes: {
-              mention: "@mention"
+              tags: "@mention"
             }
           }
         }
@@ -81,7 +81,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           "data": {
             "attributes": {
               "body": "New data",
-              "mention": "@evans",
+              "tags": "@evans",
               "account_id": account&.id
             }
           }
