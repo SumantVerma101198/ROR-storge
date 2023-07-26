@@ -11,7 +11,7 @@ RSpec.describe BxBlockAddStory::CreateAddStoriesController, type: :controller do
 
   describe '#index' do
     context 'when stories are present' do
-      let!(:stories) { create_list(:create_add_story, 3, account_id: @user.id) }
+      let!(:stories) { create_list(:create_add_story, 3, account_id: @user.id)}
 
       it 'renders all stories' do
         get :index, params: { token: @token }
