@@ -1,4 +1,4 @@
-ActiveAdmin.register BxBlockLandingpage::LandingpageContent do
+ActiveAdmin.register BxBlockLandingpage::LandingpageContent, as: "landingpage_content" do
 
   # See permitted parameters documentation:
   # https://github.com/activeadmin/activeadmin/blob/master/docs/2-resource-customization.md#setting-up-strong-parameters

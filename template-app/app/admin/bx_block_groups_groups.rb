@@ -1,0 +1,61 @@
+ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
+  actions :index, :show, :destroy
+  permit_params :name, :admin
+
+  show do
+    attributes_table do
+      row :id
+      row :name
+      row :created_at
+      row :updated_at
+      row 'Image' do |group|
+        if group.image.attached?
+          image_tag(url_for(group.image), style: 'max-width: 100px; max-height: 70px;')
+        else
+          'No image available'
+        end
+      end
+      row 'Group Posts' do
+        table_for resource.group_posts do
+          column :id
+          column :content
+          column :account_id
+          column 'Images' do |group_post|
+            group_post.images.each do |image|
+              div do
+                image_tag(url_for(image), style: 'max-width: 100px; max-height: 100px;')
+              end
+            end
+          end
+          column 'Videos' do |group_post|
+            group_post.videos.each do |video|
+              div do
+                video_tag url_for(video), controls: true, width: '120', height: '80'
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
+  index do
+    selectable_column
+    id_column
+    column :name
+    column 'image' do |obj|
+      if obj.image.attached?
+        image_tag(url_for(obj.image), style: 'max-width: 50px; max-height: 50px;')
+      else
+        'No image available'
+      end
+    end
+    column :created_at
+    column :updated_at
+    actions
+  end
+
+  filter :name
+  filter :created_at
+  filter :updated_at
+end
