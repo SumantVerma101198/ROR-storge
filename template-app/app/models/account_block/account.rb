@@ -6,7 +6,6 @@ module AccountBlock
 
     include Wisper::Publisher
 
-   
     has_many :group_posts, class_name: "BxBlockGroups::GroupPost"
 
     has_many :messages, class_name: "BxBlockChat::ChatMessage"
@@ -14,6 +13,8 @@ module AccountBlock
 
     has_many :user_categories, class_name: "BxBlockCategories::UserCategory"
     has_many :categories, through: :user_categories, class_name: "BxBlockCategories::Category"
+    has_many :blocked_by_users, class_name: 'BxBlockFriendlist::BlockedUser', foreign_key: 'blocked_account_id', dependent: :destroy
+    has_many :blocked_users, class_name: 'BxBlockFriendlist::BlockedUser', foreign_key: 'account_id', dependent: :destroy
     has_many :friendships, class_name: "BxBlockFriendlist::Friendship"
     has_many :friends, through: :friendships, class_name: "AccountBlock::Account", source: :friend
     has_many :sent_friend_requests, class_name: 'BxBlockFriendRequest::FriendRequest', foreign_key: 'sender_id'
