@@ -1,4 +1,4 @@
-ActiveAdmin.register BxBlockLandingpage::LandingpageImage do
+ActiveAdmin.register BxBlockLandingpage::LandingpageImage, as: "landingpage_image" do
   # See permitted parameters documentation:
   # https://github.com/activeadmin/activeadmin/blob/master/docs/2-resource-customization.md#setting-up-strong-parameters
   #

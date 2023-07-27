@@ -4,7 +4,6 @@ module BxBlockPosts
     attributes *[
         :id,
         :body,
-        :mention,
         :location,
         :account_id,
         :tags

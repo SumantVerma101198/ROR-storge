@@ -30,6 +30,7 @@ module AccountBlock
     validates_acceptance_of :terms_and_condition
     validates :is_private, presence: true
     validates_email_realness_of :email
+    validates :user_name, uniqueness: true
     has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
     enum status: %i[regular suspended deleted]
 
@@ -39,6 +40,7 @@ module AccountBlock
     has_many :groups, through: :group_invitations, class_name: "BxBlockGroups::Group"
 
     has_many :add_stories, class_name: "BxBlockAddStory::AddStory"
+    has_many :create_add_stories, class_name: "BxBlockAddStory::CreateAddStory"
     scope :active, -> { where(activated: true) }
     scope :existing_accounts, -> { where(status: ["regular", "suspended"]) }
 
