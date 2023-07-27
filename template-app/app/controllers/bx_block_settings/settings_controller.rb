@@ -2,6 +2,7 @@ module BxBlockSettings
   class SettingsController < ApplicationController
  
     before_action :load_user, :current_user
+    before_action :destroy_associated, only: [:deactivate]
 
     def index
       settings = Setting.all
@@ -46,6 +47,18 @@ module BxBlockSettings
       else
         render json: {errors: "account data does not exist"}, status: :ok
       end
+    end
+
+    def destroy_associated
+      comment = BxBlockComments::Comment.where(account_id: current_user.id)
+      push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: current_user.id)
+      group = BxBlockGroups::Invitation.where(account_id: current_user.id)
+      contact = BxBlockContact::Contact.where(account_id: current_user.id)
+
+      comment.destroy_all if comment.present?
+      push_notifications.destroy_all if push_notifications.present?
+      group.destroy_all if group.present?
+      contact.destroy_all if contact.present?
     end
 
     private
