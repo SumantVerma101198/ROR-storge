@@ -36,17 +36,19 @@ ActiveAdmin.register AccountBlock::Account, as: 'Users' do
   redirect_to admin_users_path, notice: "Account deleted successfully."
 end
 
- batch_action :destroy, confirm: "Are you sure you want to delete these accounts?" do |selected_ids|
-  accounts = AccountBlock::Account.where(id: selected_ids)
+ batch_action :destroy, confirm: "Are you sure you want to delete these accounts?" do
+  accounts = AccountBlock::Account.where(id:  params[:collection_selection])
   accounts.each do |account|
     comment = BxBlockComments::Comment.where(account_id: account.id)
     push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: account.id)
     group = BxBlockGroups::Invitation.where(account_id: account.id)
+    contact = BxBlockContact::Contact.where(account_id: account.id)
 
     comment.destroy_all if comment.present?
     push_notifications.destroy_all if push_notifications.present?
-    account.delete
     group.destroy_all if group.present?
+    contact.destroy_all if contact.present?
+    account.delete
   end
 
   redirect_to admin_users_path, notice: "Selected accounts have been deleted successfully."
