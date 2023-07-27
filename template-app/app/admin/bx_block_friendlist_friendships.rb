@@ -47,12 +47,10 @@ ActiveAdmin.register BxBlockFriendlist::Friendship, as: 'Friendship' do
     end
   end
 
-  filter :account, as: :select, collection: AccountBlock::Account.all.order('first_name ASC').map { |a|
-                                              [[a.first_name, a.last_name].join(' '), a.id]
-                                            }
-  filter :friend, as: :select, collection: AccountBlock::Account.all.order('first_name ASC').map { |a|
-                                             [[a.first_name, a.last_name].join(' '), a.id]
-                                           }
+  filter :account, as: :select, collection: proc { AccountBlock::Account.all.order('first_name ASC').map { |a| [[a.first_name, a.last_name].join(' '), a.id] } }
+
+  filter :friend, as: :select, collection: proc { AccountBlock::Account.all.order('first_name ASC').map { |a| [[a.first_name, a.last_name].join(' '), a.id] } }
+
   filter :status
   filter :created_at
   filter :updated_at
