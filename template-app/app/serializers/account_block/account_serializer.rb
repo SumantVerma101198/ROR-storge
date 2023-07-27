@@ -1,6 +1,6 @@
 module AccountBlock
   class AccountSerializer < BuilderBase::BaseSerializer
-     attributes(:activated, :country_code, :email, :first_name, :full_phone_number, :last_name, :phone_number, :type, :created_at, :updated_at, :device_id, :unique_auth_id, :bio, :place)
+     attributes(:activated, :country_code, :email, :first_name, :full_phone_number, :last_name, :phone_number, :type, :created_at, :updated_at, :device_id, :unique_auth_id, :bio, :place, :user_name)
 
     attribute :country_code do |object|
       country_code_for object

@@ -37,9 +37,9 @@ RSpec.describe Admin::UsersController, type: :controller do
     end
 
     describe "destroy multiple" do
-      let!(:selected_accounts) { [account.id, account1.id] }
+      # let!(:selected_accounts) { [account.id, account1.id] }
       it "delete request" do
-        post :batch_action, params: {  selected_ids: selected_accounts,
+        post :batch_action, params: {  collection_selection: ["#{account.id}"],
             confirm: "Are you sure you want to delete these accounts?",
             batch_action: "destroy"  }
         expect(response).to have_http_status(302)

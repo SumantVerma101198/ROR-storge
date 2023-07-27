@@ -39,4 +39,12 @@ describe BxBlockSettings::SettingsController, :type => :controller do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  describe '/bx_block_settings/show_profile' do
+    it 'should be able to return user details' do
+      request.headers.merge! ({ token: @token })
+      get :show_profile
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end
