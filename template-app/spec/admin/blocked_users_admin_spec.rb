@@ -13,7 +13,7 @@ RSpec.describe Admin::BlockUsersController, type: :controller do
   end
 
   describe 'GET #index' do
-    it 'returns a successful response' do
+    it 'returns a successful response ' do
       get :index, params: { id: @block.id }
       expect(response).to have_http_status(200)
     end
@@ -21,7 +21,7 @@ RSpec.describe Admin::BlockUsersController, type: :controller do
 
   describe 'GET #show' do
     let(:block_user) { FactoryBot.create(:blocked_users) }
-    it 'returns a successful response' do
+    it 'returns a successful response ' do
       get :show, params: { id: block_user.id }
       expect(response).to be_successful
     end
