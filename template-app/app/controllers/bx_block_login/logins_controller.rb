@@ -32,7 +32,8 @@ module BxBlockLogin
           render json: {meta: {
             token: token,
             refresh_token: refresh_token,
-            id: account.id
+            id: account.id,
+            user_name: account.user_name
           }}
         end
 
