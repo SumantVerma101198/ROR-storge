@@ -21,17 +21,13 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
           column :content
           column :account_id
           column 'Images' do |group_post|
-            group_post.images.each do |image|
-              div do
+            group_post.images.map do |image|
                 image_tag(url_for(image), style: 'max-width: 100px; max-height: 100px;')
-              end
             end
           end
           column 'Videos' do |group_post|
-            group_post.videos.each do |video|
-              div do
+            group_post.videos.map do |video|
                 video_tag url_for(video), controls: true, width: '120', height: '80'
-              end
             end
           end
         end
