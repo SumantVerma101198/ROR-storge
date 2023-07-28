@@ -30,9 +30,9 @@ module BxBlockContact
     def update
       feedback = current_user.contacts.find(params[:id])
       if feedback.update(contact_params)
-        render json: { message:  'Feedback succesfully updated'}
+        render json: { message: 'Feedback succesfully updated'}
       else
-        render json: { message:  'Feedback not updated'}
+        render json: { message: 'Feedback not updated'}
       end
     end
 
@@ -40,9 +40,9 @@ module BxBlockContact
       feedback = current_user.contacts.find(params[:id])
       if feedback.present?
         feedback.destroy
-        render json: { message:  'Feedback succesfully deleted'}
+        render json: { message: 'Feedback succesfully deleted'}
       else
-        render json: { message:  'Feedback is not present'}
+        render json: { message: 'Feedback is not present' }
       end
     end
 
