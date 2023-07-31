@@ -27,17 +27,20 @@ module BxBlockSettings
 		end
 
 		def accept_invite
-		  if @invite.status == "accept"
-		  	render json: { message: "invite already accepted" }
-		  elsif @invite.update(status: 1)
-		  	BxBlockNotifications::Notification.create!(
-		  		headings: "Invite Accepted",
-		  		contents: "User #{current_user.user_name} accepted your event invite.",created_by: current_user.id,account_id: @invite.event.account_id)
-		  	render json: { message: "invite accepted" }, status: :ok
-		  else 
-		  	render json: { message: "failed" }, status: :unprocessable_entity
-		  	end
-		  end
+			if @invite.status == "accept"
+				render json: { message: "invite already accepted" }
+			else
+				if @invite.update(status: 1)
+					notification = BxBlockNotifications::Notification.create!(
+						headings: "Invite Accepted",
+						contents: "User #{current_user.user_name} accepted your event invite.",created_by: current_user.id,
+						account_id: @invite.event.account_id)
+					render json: { message: "invite accepted" }, status: :ok
+				else
+					render json: { message: "failed" }, status: :unprocessable_entity
+				end
+				end
+			end
 
 
 
