@@ -55,11 +55,40 @@ module BxBlockCommunityforum
       end
     end
 
+    # def accept
+    #   if @request.present?
+    #     if @request.community_forum.admin?(current_user)
+    #       @request.update(status: 'default', context: nil)
+    #       render json: { message: 'Request accepted' }, status: :ok
+    #     else
+    #       render json: { message: 'Only admin can accept the request' }, status: :unprocessable_entity
+    #     end
+    #   else
+    #     render json: { message: 'Request not found' }, status: :not_found
+    #   end
+    # end
+
     def accept
       if @request.present?
         if @request.community_forum.admin?(current_user)
           @request.update(status: 'default', context: nil)
-          render json: { message: 'Request accepted' }, status: :ok
+          notification = BxBlockNotifications::Notification.new(
+            headings: 'Request Accepted',
+            contents: "Your request has been accepted.",
+            app_url: '',
+            account_id: @request.account_id,
+            created_by: current_user.id
+          )
+
+          if notification.save
+            # render json: { message: 'Request accepted and notification created.' }, status: :ok
+            render json: {
+              message: 'Request accepted',
+              notification: notification
+            }, status: :ok
+          else
+            render json: { errors: format_activerecord_errors(notification.errors) }, status: :unprocessable_entity
+          end
         else
           render json: { message: 'Only admin can accept the request' }, status: :unprocessable_entity
         end
@@ -68,22 +97,53 @@ module BxBlockCommunityforum
       end
     end
 
+
+    # def reject
+    #   if @request.present?
+    #     if @request.community_forum.admin?(current_user)
+    #       if reject_request_params[:message].blank?
+    #         render json: {
+    #           message: "Need a reason for rejecting joining request"
+    #         }, status: :unprocessable_entity and return
+    #       else
+    #         @request.context = reject_request_params[:message]
+    #         @request.status = 'rejected'
+    #       end
+
+    #       if @request.save
+    #         render json: { message: 'Request rejected' }, status: :ok
+    #       else
+    #         render json: { message: "Couldn't reject the request" }, status: :unprocessable_entity
+    #       end
+    #     else
+    #       render json: { message: 'Only admin can reject the request' }, status: :unprocessable_entity
+    #     end
+    #   else
+    #     render json: { message: 'Request not found' }, status: :not_found
+    #   end
+    # end
+
     def reject
       if @request.present?
         if @request.community_forum.admin?(current_user)
-          if reject_request_params[:message].blank?
-            render json: {
-              message: "Need a reason for rejecting joining request"
-            }, status: :unprocessable_entity and return
-          else
-            @request.context = reject_request_params[:message]
-            @request.status = 'rejected'
-          end
+          @request.update(status: 'rejected', context: nil)
 
-          if @request.save
-            render json: { message: 'Request rejected' }, status: :ok
+          notification = BxBlockNotifications::Notification.new(
+            headings: 'Request Rejected',
+            contents: "Your request has been rejected.",
+            app_url: '',
+            account_id: @request.account_id,
+            created_by: current_user.id
+          )
+
+          if notification.save
+            # render json: { message: 'Request rejected and notification created.' }, status: :ok
+            render json: {
+              message: 'Request rejected',
+              notification: notification
+            }, status: :ok
           else
-            render json: { message: "Couldn't reject the request" }, status: :unprocessable_entity
+            render json: { errors: format_activerecord_errors(notification.errors) }, status: :unprocessable_entity
           end
         else
           render json: { message: 'Only admin can reject the request' }, status: :unprocessable_entity
