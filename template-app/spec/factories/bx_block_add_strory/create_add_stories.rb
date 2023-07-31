@@ -3,6 +3,6 @@ FactoryBot.define do
     text { "MyText" }
     location { "MyString" }
     tags { "@mention" }
-    account {create(:account)}
+    account { create(:account) }
   end
 end
