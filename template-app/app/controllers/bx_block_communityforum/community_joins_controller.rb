@@ -81,7 +81,6 @@ module BxBlockCommunityforum
           )
 
           if notification.save
-            # render json: { message: 'Request accepted and notification created.' }, status: :ok
             render json: {
               message: 'Request accepted',
               notification: notification
@@ -137,7 +136,6 @@ module BxBlockCommunityforum
           )
 
           if notification.save
-            # render json: { message: 'Request rejected and notification created.' }, status: :ok
             render json: {
               message: 'Request rejected',
               notification: notification
