@@ -28,18 +28,18 @@ module BxBlockFriendlist
     end
 
     def send_friend_request_notification
-      create_notification(receiver, 'friend_request', 'has requested to follow you')
+      create_notification(receiver, 'friend_request', 'sent you a friend request')
     end
 
     def send_friendship_notification
-      create_notification(sender, 'friendship', 'is now your friend')
+      create_notification(sender, 'friendship', 'has accepted your friend requrest')
     end
 
     def send_declined_notification
-      create_notification(sender, 'declined_request', 'has declined your follow request')
+      create_notification(sender, 'declined_request', 'has declined your friend request')
     end
 
-    def create_notification(account, notification_type, message)
+    def create_notification(account, notification_type , message)
       notification = BxBlockNotifications::Notification.create(
         account_id: account.id,
         contents: notification_type,
