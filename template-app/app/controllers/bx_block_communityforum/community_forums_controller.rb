@@ -120,10 +120,14 @@ module BxBlockCommunityforum
         filtered_post_params = post_params.except(:community_forum_id)
 
         post = community_forum.posts.new(filtered_post_params)
-        post.save
-        render json: CommunityForumPostsSerializer.new(post).serializable_hash, status: :ok
+
+        if post.save
+          create_and_save_notification('New post created', 'Your post has been created.', post)
+        else
+          render json: { errors: format_activerecord_errors(post.errors) }, status: :unprocessable_entity
+        end
       else
-        render json: { message: 'Post can not be created because community forums not present' }, status: :ok
+        render json: { message: 'Post cannot be created because community forums are not present' }, status: :unprocessable_entity
       end
     end
 
@@ -134,14 +138,38 @@ module BxBlockCommunityforum
         filtered_post_params = post_params.except(:community_forum_id)
 
         post = community_forum.posts.new(filtered_post_params)
-        post.save
-        render json: CommunityForumPostsSerializer.new(post).serializable_hash, status: :ok
+
+        if post.save
+          create_and_save_notification('New Post has been Created', 'Your post has been successfully created by the admin.', post)
+        else
+          render json: { errors: format_activerecord_errors(post.errors) }, status: :unprocessable_entity
+        end
       else
-        render json: { message: 'Community forums are empty post can not be created' }, status: :ok
+        render json: { message: 'Community forums are empty, post cannot be created' }, status: :unprocessable_entity
       end
     end
 
     private
+
+    def create_and_save_notification(headings, contents, post)
+      notification = BxBlockNotifications::Notification.new(
+        headings: headings,
+        contents: contents,
+        app_url: '',
+        account_id: current_user.id,
+        created_by: current_user.id
+      )
+
+      if notification.save
+        render json: {
+          message: 'Post created successfully and notification created.',
+          notification: notification,
+          post: CommunityForumPostsSerializer.new(post).serializable_hash
+        }, status: :ok
+      else
+        render json: { errors: format_activerecord_errors(notification.errors) }, status: :unprocessable_entity
+      end
+    end
 
     def post_params
       params.require(:data)

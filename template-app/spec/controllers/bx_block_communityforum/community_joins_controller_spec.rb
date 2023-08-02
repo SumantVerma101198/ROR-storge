@@ -69,13 +69,12 @@ RSpec.describe BxBlockCommunityforum::CommunityJoinsController, type: :controlle
       end
     end
 
-    # context 'when request is present and user is an admin' do
-    #   it 'for request when message is blank' do
-    #     put :reject, params: { token: @token, id: @join_request.id }
-    #     byebug
-    #     expect(response).to have_http_status(200)
-    #   end
-    # end
+    context 'when request is present and user is an admin' do
+      it 'for request when message is blank' do
+        put :reject, params: { token: @token, id: @join_request.id }
+        expect(response).to have_http_status(200)
+      end
+    end
 
     context 'when request is not present and user is an admin' do
       it 'not update the requests' do
