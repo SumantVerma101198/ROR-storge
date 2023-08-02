@@ -32,7 +32,7 @@ module BxBlockFriendlist
     end
 
     def send_friendship_notification
-      create_notification(sender, 'friendship', 'has accepted your friend requrest')
+      create_notification(sender, 'accept_request', 'has accepted your friend request')
     end
 
     def send_declined_notification
@@ -43,6 +43,7 @@ module BxBlockFriendlist
       notification = BxBlockNotifications::Notification.create(
         account_id: account.id,
         contents: notification_type,
+        app_url: '',
         created_by: self.sender_id,
         headings: "#{sender.first_name} #{message}"
       )
