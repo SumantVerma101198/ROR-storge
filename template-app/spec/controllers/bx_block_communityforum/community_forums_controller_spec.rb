@@ -286,7 +286,7 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
     context "not create post when community forums not present" do
       it "will not create post only when community forums not present" do
         post :non_admin_post_creation, params: { token: @token }
-        expect(response).to have_http_status(200)
+        expect(response).to have_http_status(422)
       end
     end
 
@@ -302,19 +302,19 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
       it "will create post only when community forums present" do
         @user.community_forums << community_forum1
         @user.community_forums << community_forum2
-        post :non_admin_post_creation, params: { token: @token, data: { attributes: { account_id: @user.id, community_forum_id: community_forum1 } } }
+        post :non_admin_post_creation, params: { token: @token, data: { attributes: { account_id: @user.id, community_forum_id: community_forum1, body: "There is no body" } } }
         expect(response).to have_http_status(200)
       end
     end
   end
 
-    describe "#admin_post_creation" do
-      context "not create post when community forums not present" do
-        it "will not  create post only when community forums not present" do
-          post :admin_post_creation, params: { token: @token }
-          expect(response).to have_http_status(200)
-        end
+  describe "#admin_post_creation" do
+    context "not create post when community forums not present" do
+      it "will not  create post only when community forums not present" do
+        post :admin_post_creation, params: { token: @token }
+        expect(response).to have_http_status(422)
       end
+    end
 
     context "create post when community forums present" do
       let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
@@ -328,7 +328,7 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
       it "will create post only when community forums not present" do
         @user.community_forums << community_forum1
         @user.community_forums << community_forum2
-        post :admin_post_creation, params: { token: @token, data: { attributes: { account_id: @user.id, community_forum_id: community_forum1 } } }
+        post :admin_post_creation, params: { token: @token, data: { attributes: { account_id: @user.id, community_forum_id: community_forum1, body: "This is heading with body." } } }
         expect(response).to have_http_status(200)
       end
     end

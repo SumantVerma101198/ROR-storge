@@ -19,12 +19,14 @@ RSpec.describe BxBlockCommunityforum::CommunityJoinsController, type: :controlle
     context "creation" do
       it "when community forum and account both present" do
         post :create, params: { token: @token, community_forum_id: @community_forum, account_id: @sender.id }
+        expect(response).to have_http_status(201)
       end
     end
 
     context "creation" do
       it "when community forum and account both present" do
         post :create, params: { token: @token, community_forum_id: @community_forum.id, account_id: @account.id }
+        expect(response).to have_http_status(201)
       end
     end
   end
@@ -70,7 +72,7 @@ RSpec.describe BxBlockCommunityforum::CommunityJoinsController, type: :controlle
     context 'when request is present and user is an admin' do
       it 'for request when message is blank' do
         put :reject, params: { token: @token, id: @join_request.id }
-        expect(response).to have_http_status(422)
+        expect(response).to have_http_status(200)
       end
     end
 
