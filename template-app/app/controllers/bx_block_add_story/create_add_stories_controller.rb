@@ -49,7 +49,7 @@ module BxBlockAddStory
     def create_add_story_params
       params.require(:data)
             .require(:attributes)
-            .permit(:text, :mention, :account_id, :location, :image, tags: [])
+            .permit(:text, :mention, :account_id, :location, :emojis, :image, tags: [])
     end
   end
 end

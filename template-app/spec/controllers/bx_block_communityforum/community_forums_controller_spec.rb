@@ -309,17 +309,19 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
   end
 
   describe "#admin_post_creation" do
+    let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+
     context "not create post when community forums not present" do
       it "will not  create post only when community forums not present" do
-        post :admin_post_creation, params: { token: @token }
-        expect(response).to have_http_status(422)
+        post :admin_post_creation, params: { token: @token, data: { attributes: { community_forum_id: community_forum1.id } } }
+        expect(response).to have_http_status(200)
       end
     end
 
     context "create post when community forums present" do
-      let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
+      let!(:community_forum1) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 1.day.ago) }
 
-      let!(:community_forum2) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: user2.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 2.day.ago) }
+      let!(:community_forum2) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id, profile_pic: valid_image, cover_pic: valid_image, created_at: 2.day.ago) }
 
       before do
         allow(controller).to receive(:current_user).and_return(@user)

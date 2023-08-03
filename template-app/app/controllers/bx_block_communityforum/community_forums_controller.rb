@@ -133,19 +133,25 @@ module BxBlockCommunityforum
 
     def admin_post_creation
       community_forums = BxBlockCommunityforum::CommunityForum.all
-      if community_forums.present?
-        community_forum = community_forums.find(post_params[:community_forum_id])
-        filtered_post_params = post_params.except(:community_forum_id)
+      community_user = BxBlockCommunityforum::CommunityForum.find(params[:data][:attributes][:community_forum_id])
 
-        post = community_forum.posts.new(filtered_post_params)
+      if community_user.admin?(current_user)
+        if community_forums.present?
+          community_forum = community_forums.find(post_params[:community_forum_id])
+          filtered_post_params = post_params.except(:community_forum_id)
 
-        if post.save
-          create_and_save_notification('New Post has been Created', 'Your post has been successfully created by the admin.', post)
+          post = community_forum.posts.new(filtered_post_params)
+
+          if post.save
+            create_and_save_notification('New Post has been Created', 'Your post has been successfully created by the admin.', post)
+          else
+            render json: { errors: format_activerecord_errors(post.errors) }, status: :unprocessable_entity
+          end
         else
-          render json: { errors: format_activerecord_errors(post.errors) }, status: :unprocessable_entity
+          render json: { message: 'Community forums are empty, post cannot be created' }, status: :unprocessable_entity
         end
       else
-        render json: { message: 'Community forums are empty, post cannot be created' }, status: :unprocessable_entity
+        render json: { message: 'User is not an admin' }
       end
     end
 
