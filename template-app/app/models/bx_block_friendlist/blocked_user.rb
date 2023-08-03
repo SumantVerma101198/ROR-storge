@@ -16,6 +16,7 @@ module BxBlockFriendlist
       notification = BxBlockNotifications::Notification.create(
         account_id: account.id,
         contents: notification_type,
+        app_url: '',
         created_by: self.account_id,
         headings: "#{self.account.first_name} #{message}"
       )

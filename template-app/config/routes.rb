@@ -138,6 +138,10 @@ Rails.application.routes.draw do
   namespace :bx_block_push_notifications do
     resources :push_notifications
   end
+  
+  namespace :bx_block_notifications do
+    resources :notifications
+  end
 
   # ------------------Post creations----------
   namespace :bx_block_posts do
