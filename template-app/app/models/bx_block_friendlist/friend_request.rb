@@ -40,7 +40,7 @@ module BxBlockFriendlist
     end
 
     def create_notification(account, notification_type , message)
-      notification = BxBlockNotifications::Notification.create(
+      BxBlockNotifications::Notification.create(
         account_id: account.id,
         contents: notification_type,
         app_url: '',
