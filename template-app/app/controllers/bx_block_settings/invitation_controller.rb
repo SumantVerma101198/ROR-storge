@@ -51,7 +51,7 @@ module BxBlockSettings
 			else
 				if @invite.update(status: 2)
 					notification = BxBlockNotifications::Notification.create!(
-						headings: "Invite Accepted",
+						headings: "Invite Rejected",
 						contents: "User #{current_user.user_name} rejected your event invite.",created_by: current_user.id,
 						account_id: @invite.event.account_id)
 					render json: { message: "invite rejected" }, status: :ok
