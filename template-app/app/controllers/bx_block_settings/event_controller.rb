@@ -12,6 +12,8 @@ module BxBlockSettings
       if @event.save
       	@event.accounts << invited_accounts
       	@event.invitations.where(account_id: current_user.id).update_all(status: 1)
+        event = @event
+        @event.send_notifications(invited_account_ids, event)
       	render json: EventSerializer.new(
       		@event,
           {params: {current_user: current_user}, meta: {message: "Event created successfully."}}

@@ -14,22 +14,16 @@ module BxBlockSettings
 
     scope :not_deleted, -> { where(deleted: false) }
 
-      attr_accessor :invited_account_ids
-
-    after_create :send_notifications
 
 
-    def send_notifications
-    	byebug
+    def send_notifications(invited_account_ids, event)
       return unless invited_account_ids.present?
-
       invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
-
       invited_accounts.each do |invited_account|
         BxBlockNotifications::Notification.create!(
           headings: "Event Invite",
-          contents: "You have been invited to an event by #{current_user.user_name}.",
-          created_by: current_user.id,
+          contents: "You have been invited to #{event.name} event by #{event.account.user_name}.",
+          created_by: event.account_id,
           account_id: invited_account.id
         )
       end
