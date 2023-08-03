@@ -54,11 +54,15 @@ module BxBlockSettings
       push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: current_user.id)
       group = BxBlockGroups::Invitation.where(account_id: current_user.id)
       contact = BxBlockContact::Contact.where(account_id: current_user.id)
+      notifications = BxBlockNotifications::Notification.where(account_id: current_user.id)
+      posts = BxBlockPosts::Post.where(account_id: current_user.id)
 
       comment.destroy_all if comment.present?
       push_notifications.destroy_all if push_notifications.present?
       group.destroy_all if group.present?
       contact.destroy_all if contact.present?
+      notifications.destroy_all if notifications.present?
+      posts.destroy_all if posts.present?
     end
 
     private

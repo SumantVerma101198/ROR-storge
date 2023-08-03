@@ -29,10 +29,14 @@ ActiveAdmin.register AccountBlock::Account, as: 'Users' do
   comment = BxBlockComments::Comment.where(account_id: account.id)
   push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: account.id)
   group = BxBlockGroups::Invitation.where(account_id: account.id)
+  notifications = BxBlockNotifications::Notification.where(account_id: account.id)
+  posts = BxBlockPosts::Post.where(account_id: account.id)
   comment.destroy_all if comment.present? 
   push_notifications.destroy_all if push_notifications.present?
-  account.delete
   group.destroy_all if group.present?
+  notifications.destroy_all if notifications.present?
+  posts.destroy_all if posts.present?
+  account.delete
   redirect_to admin_users_path, notice: "Account deleted successfully."
 end
 
@@ -43,11 +47,15 @@ end
     push_notifications = BxBlockPushNotifications::PushNotification.where(account_id: account.id)
     group = BxBlockGroups::Invitation.where(account_id: account.id)
     contact = BxBlockContact::Contact.where(account_id: account.id)
+    notifications = BxBlockNotifications::Notification.where(account_id: account.id)
+    posts = BxBlockPosts::Post.where(account_id: account.id)
 
     comment.destroy_all if comment.present?
     push_notifications.destroy_all if push_notifications.present?
     group.destroy_all if group.present?
     contact.destroy_all if contact.present?
+    notifications.destroy_all if notifications.present?
+    posts.destroy_all if posts.present?
     account.delete
   end
 

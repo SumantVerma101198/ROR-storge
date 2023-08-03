@@ -27,21 +27,39 @@ module BxBlockSettings
 		end
 
 		def accept_invite
-			if @invite.update(status: 1)
-				render json: {message: "invite accepted"}, status: :ok
-			else 
-				render json: {message: "failed"}, status: :unprocessable_entity
+			if @invite.status == "accept"
+				render json: { message: "invite already accepted" }
+			else
+				if @invite.update(status: 1)
+					 BxBlockNotifications::Notification.create!(
+						headings: "Invite Accepted",
+						contents: "User #{current_user.user_name} accepted your event invite.",created_by: current_user.id,
+						account_id: @invite.event.account_id)
+					render json: { message: "invite accepted" }, status: :ok
+				else
+					render json: { message: "failed" }, status: :unprocessable_entity
+				end
+				end
 			end
-		end
+
+
 
 
 		def reject_invite
-			if @invite.update(status: 2)
-				render json: {message: "invite rejected"}, status: :ok
-			else 
-				render json: {message: "failed"}, status: :unprocessable_entity
+			if @invite.status == "decline"
+				render json: { message: "invite already accepted" }
+			else
+				if @invite.update(status: 2)
+					 BxBlockNotifications::Notification.create!(
+						headings: "Invite Rejected",
+						contents: "User #{current_user.user_name} rejected your event invite.",created_by: current_user.id,
+						account_id: @invite.event.account_id)
+					render json: { message: "invite rejected" }, status: :ok
+				else
+					render json: { message: "failed" }, status: :unprocessable_entity
+				end
+				end
 			end
-		end
 
 		def attending
 			@invite = BxBlockSettings::Invitation.new(event_id: @event.id)
