@@ -91,16 +91,29 @@ module BxBlockCommunityforum
         if invited_account_ids.present?
           invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
           community.push(invited_accounts)
-          render json: { invited: invited_accounts.size, community: community }, status: :ok
+
+          notifications = invited_accounts.map{ |account| invite_notifications('Community invitation', 'You have been invited to join the community.', account.id, current_user.id) }
+
+          render json: { invited: invited_accounts.size, community: community, notifications: notifications }, status: :ok
         else
-          render json: { message: "Failed!" }, status: :unprocessable_entity
+          render json: { message: 'Failed!' }, status: :unprocessable_entity
         end
       else
-        render json: { message: "Only admin can send invitation" }
+        render json: { message: 'Only admin can send invitation' }
       end
     end
 
     private
+
+    def invite_notifications(headings, contents, account_id, created_by)
+      BxBlockNotifications::Notification.create(
+        headings: headings,
+        contents: contents,
+        app_url: '',
+        account_id: account_id,
+        created_by: created_by
+      )
+    end
 
     def accept_or_reject_request(headings, contents)
       notification = BxBlockNotifications::Notification.new(
@@ -118,10 +131,9 @@ module BxBlockCommunityforum
         }, status: :ok
       end
     end
-    # ------------------------------------------
 
     def invite_params
-      params.permit(:community_forum_id,:account_id)
+      params.permit(:community_forum_id, :account_id)
     end
 
     def community_params
