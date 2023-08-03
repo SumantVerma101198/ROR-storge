@@ -59,7 +59,8 @@ module BxBlockCommunityforum
       if @request.present?
         if @request.community_forum.admin?(current_user)
           @request.update(status: 'default', context: nil)
-          render json: { message: 'Request accepted' }, status: :ok
+
+          accept_or_reject_request('Request accepted', 'Your request has been accepted.')
         else
           render json: { message: 'Only admin can accept the request' }, status: :unprocessable_entity
         end
@@ -71,20 +72,9 @@ module BxBlockCommunityforum
     def reject
       if @request.present?
         if @request.community_forum.admin?(current_user)
-          if reject_request_params[:message].blank?
-            render json: {
-              message: "Need a reason for rejecting joining request"
-            }, status: :unprocessable_entity and return
-          else
-            @request.context = reject_request_params[:message]
-            @request.status = 'rejected'
-          end
+          @request.update(status: 'rejected', context: nil)
 
-          if @request.save
-            render json: { message: 'Request rejected' }, status: :ok
-          else
-            render json: { message: "Couldn't reject the request" }, status: :unprocessable_entity
-          end
+        accept_or_reject_request('Request rejected', 'Your request has been rejected.')
         else
           render json: { message: 'Only admin can reject the request' }, status: :unprocessable_entity
         end
@@ -111,6 +101,24 @@ module BxBlockCommunityforum
     end
 
     private
+
+    def accept_or_reject_request(headings, contents)
+      notification = BxBlockNotifications::Notification.new(
+        headings: headings,
+        contents: contents,
+        app_url: '',
+        account_id: @request.account_id,
+        created_by: current_user.id
+      )
+
+      if notification.save
+        render json: {
+          message: 'Request rejected',
+          notification: notification
+        }, status: :ok
+      end
+    end
+    # ------------------------------------------
 
     def invite_params
       params.permit(:community_forum_id,:account_id)
