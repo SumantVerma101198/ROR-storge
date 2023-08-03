@@ -31,7 +31,7 @@ module BxBlockSettings
 				render json: { message: "invite already accepted" }
 			else
 				if @invite.update(status: 1)
-					notification = BxBlockNotifications::Notification.create!(
+					 BxBlockNotifications::Notification.create!(
 						headings: "Invite Accepted",
 						contents: "User #{current_user.user_name} accepted your event invite.",created_by: current_user.id,
 						account_id: @invite.event.account_id)
@@ -50,7 +50,7 @@ module BxBlockSettings
 				render json: { message: "invite already accepted" }
 			else
 				if @invite.update(status: 2)
-					notification = BxBlockNotifications::Notification.create!(
+					 BxBlockNotifications::Notification.create!(
 						headings: "Invite Rejected",
 						contents: "User #{current_user.user_name} rejected your event invite.",created_by: current_user.id,
 						account_id: @invite.event.account_id)
