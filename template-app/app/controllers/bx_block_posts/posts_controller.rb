@@ -15,10 +15,20 @@ module BxBlockPosts
     end
 
     def create
+      usernames = AccountBlock::Account.pluck(:user_name)
+
       post = current_user.posts.new(post_params)
       if post.save
-        render json: PostSerializer.new(post).serializable_hash,
-        status: :ok
+        if post_params[:tags].present?
+          tagged_people = post_params[:tags].map { |element| element.gsub("@", "") }
+          notified_account = usernames & tagged_people
+
+          notifications = notified_account.map { |account| posts_notifications('Tagged Notification', 'You were tagged.', AccountBlock::Account.find_by(user_name: account).id, current_user.id) }
+        end
+
+        post_serialized = PostSerializer.new(post).serializable_hash
+
+        render json: post_serialized.merge(notifications: notifications), status: :ok
       else
         render json: { error: post.errors.full_messages }, status: :unprocessable_entity
       end
@@ -79,6 +89,16 @@ module BxBlockPosts
     end
 
     private
+
+    def posts_notifications(headings, contents, account_id, created_by)
+      BxBlockNotifications::Notification.create(
+        headings: headings,
+        contents: contents,
+        app_url: '',
+        account_id: account_id,
+        created_by: created_by
+      )
+    end
 
     def post_params
       params.require(:data)
