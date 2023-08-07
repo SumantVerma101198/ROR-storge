@@ -26,7 +26,7 @@ module BxBlockLike
     def create_notification
       user = AccountBlock::Account.find(self&.like_by_id)
       post = BxBlockPosts::Post.find_by(id: self.likeable_id)
-      BxBlockNotifications::Notification.create!(headings: "#{user&.user_name} has liked your post",contents: "Like Your Post",created_by: user&.id,account_id: post&.account&.id, post_id: post&.id)
+      BxBlockNotifications::Notification.create!(headings: "#{user&.user_name} has liked your post #{post&.body}",contents: "Like Your Post",created_by: user&.id,account_id: post&.account&.id)
     end
   end
 end
