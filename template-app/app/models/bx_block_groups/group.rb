@@ -7,5 +7,23 @@ module BxBlockGroups
     has_one_attached :image
     attribute :muted, :boolean
     validates :name, uniqueness: true
+
+    def send_group_created_notification(account_ids , group)
+      
+      message = "You have a new group invitation from '#{name}'"
+      notification_type = 'Group invitation'
+
+      created_by = BxBlockGroups::Invitation.where(group_id: group.id, is_admin: true).pluck(:account_id)
+      accounts = AccountBlock::Account.where(id: account_ids)
+      accounts.each do |account|
+        BxBlockNotifications::Notification.create(
+          headings: message,
+          contents: notification_type,
+          created_by: created_by.first,
+          app_url: '',
+          account_id: account.id
+        )     
+      end
+    end
   end
 end
