@@ -11,6 +11,22 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
 
   describe '#index' do
     context 'when posts are present' do
+      let!(:all_posts1) { create_list(:post, 3) }
+      let!(:all_posts2) { create_list(:post, 3) }
+
+      before do
+        allow(controller).to receive(:current_user).and_return(@user)
+      end
+
+      it 'renders all posts' do
+        @user.posts << all_posts1
+        @user.posts << all_posts2
+        get :index, params: { token: @token }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'when posts are not present' do
       let!(:all_posts) { create_list(:post, 3) }
       it 'renders all posts' do
         get :index, params: { token: @token }
@@ -29,7 +45,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
             type: 'post',
             attributes: {
               body: "This is body",
-              tags: "@mention",
+              tags: [email_account.user_name],
               account_id: email_account.id
             }
           }
@@ -44,7 +60,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           data: {
             type: 'post',
             attributes: {
-              tags: "@mention"
+            tags: "@mention"
             }
           }
         }
