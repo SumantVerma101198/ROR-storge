@@ -38,7 +38,43 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
   describe '#create' do
     context 'create post' do
       let(:email_account) { FactoryBot.create(:email_account) }
-      it 'successfully create post' do
+      it 'will not successfully create post' do
+        params = {
+          token: @token,
+          data: {
+            type: 'post',
+            attributes: {
+            tags: "@user_name"
+            }
+          }
+        }
+        post :create, params: params
+        expect(response).to have_http_status(422)
+      end
+    end
+
+    context 'create post' do
+      let(:email_account) { FactoryBot.create(:email_account) }
+      let(:original_post) { FactoryBot.create(:post) }
+
+      it 'successfully create post with original_post_id' do
+        params = {
+          token: @token,
+          data: {
+            type: 'post',
+            attributes: {
+              body: "This is body",
+              tags: [email_account.user_name],
+              account_id: email_account.id,
+              original_post_id: original_post.id
+            }
+          }
+        }
+        post :create, params: params
+        expect(response).to have_http_status(200)
+      end
+
+      it 'successfully create post without original_post_id' do
         params = {
           token: @token,
           data: {
@@ -52,20 +88,6 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
         }
         post :create, params: params
         expect(response).to have_http_status(200)
-      end
-
-      it 'will not successfully create post' do
-        params = {
-          token: @token,
-          data: {
-            type: 'post',
-            attributes: {
-            tags: "@mention"
-            }
-          }
-        }
-        post :create, params: params
-        expect(response).to have_http_status(422)
       end
     end
   end

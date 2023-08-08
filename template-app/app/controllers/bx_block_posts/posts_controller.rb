@@ -110,9 +110,5 @@ module BxBlockPosts
             .require(:attributes)
             .permit(:message, :body, :mention, :account_id, :location, :set_location_id, :original_post_id, images: [], attachments: [], tags: [])
     end
-
-    def search_params
-      params.permit(:query)
-    end
   end
 end
