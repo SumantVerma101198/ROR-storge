@@ -5,6 +5,9 @@ module BxBlockPosts
     include Validators
     IMAGE_CONTENT_TYPES = %w(image/jpg image/jpeg image/png)
 
+    belongs_to :original_post, class_name: 'BxBlockPosts::Post', optional: true
+    has_many :shared_posts, class_name: 'BxBlockPosts::Post', foreign_key: 'original_post_id'
+
     belongs_to :category,
                class_name: 'BxBlockCategories::Category', optional: true
 

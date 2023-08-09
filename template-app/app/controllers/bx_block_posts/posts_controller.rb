@@ -15,10 +15,32 @@ module BxBlockPosts
     end
 
     def create
+      usernames = AccountBlock::Account.pluck(:user_name)
       post = current_user.posts.new(post_params)
       if post.save
-        render json: PostSerializer.new(post).serializable_hash,
-        status: :ok
+        if post_params[:tags].present?
+          tagged_people = post_params[:tags].map { |element| element.gsub("@", "") }
+          notified_account = usernames & tagged_people
+          notifications = notified_account.map { |account| posts_notifications('Tagged Notification', 'You were tagged.', AccountBlock::Account.find_by(user_name: account).id, current_user.id) }
+        end
+
+        if post_params[:original_post_id].present?
+          original_post = Post.find_by(id: post_params[:original_post_id])
+          if original_post
+
+            shared_post = current_user.posts.new(
+            body: "Shared: #{original_post.body}",
+            original_post_id: original_post.id,
+            tags: original_post.tags,
+            location: original_post.location
+            )
+            if shared_post.save
+              shared_notification = posts_notifications('Shared Notification', 'Your post was shared', original_post.account.id, current_user.id)
+            end
+          end
+        end
+        post_serialized = PostSerializer.new(post).serializable_hash
+        render json: post_serialized.merge(notifications: notifications, shared_post: shared_post, shared_notification: shared_notification), status: :ok
       else
         render json: { error: post.errors.full_messages }, status: :unprocessable_entity
       end
@@ -38,15 +60,8 @@ module BxBlockPosts
       post = current_user.posts.find(params[:id])
       if post.update(post_params)
         render json: { message: 'Post succesfully updated' }
-      else
-        render json: { message: 'Post not updated' }
       end
     end
-
-    # def search
-    #   @posts = Post.where('description ILIKE :search', search: "%#{search_params[:query]}%")
-    #   render json: PostSerializer.new(@posts, params: {current_user: current_user}).serializable_hash, status: :ok
-    # end
 
     def destroy
       post = current_user.posts.find(params[:id])
@@ -80,14 +95,20 @@ module BxBlockPosts
 
     private
 
+    def posts_notifications(headings, contents, account_id, created_by)
+      BxBlockNotifications::Notification.create(
+        headings: headings,
+        contents: contents,
+        app_url: '',
+        account_id: account_id,
+        created_by: created_by
+      )
+    end
+
     def post_params
       params.require(:data)
             .require(:attributes)
-            .permit(:message, :body, :mention, :account_id, :location, :set_location_id, images: [], attachments: [], tags: [])
-    end
-
-    def search_params
-      params.permit(:query)
+            .permit(:message, :body, :mention, :account_id, :location, :set_location_id, :original_post_id, images: [], attachments: [], tags: [])
     end
   end
 end

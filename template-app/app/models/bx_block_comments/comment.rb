@@ -21,6 +21,7 @@ module BxBlockComments
     belongs_to :commentable, polymorphic: true
 
     after_save :create_tagging
+    after_save :create_notification
 
     def create_tagging
       mentioned_users = AccountBlock::Account.where(user_name: comment&.scan(/@(\w+)/)&.flatten)
@@ -31,6 +32,14 @@ module BxBlockComments
 
     def self.policy_class
       ::BxBlockComments::CommentPolicy
+    end
+
+     def create_notification
+      BxBlockNotifications::Notification.create!(
+        headings: "#{self.account&.user_name} has commented on your post: #{comment.match(/\b(?<!@)\w+\b/)[0]}",
+        contents: "comment on Post",
+        created_by: self.account,
+        account_id: self.post&.account&.id)
     end
   end
 end

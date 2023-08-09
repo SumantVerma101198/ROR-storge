@@ -5,7 +5,7 @@ module BxBlockNotifications
     before_action :current_user
 
     def index
-      notifications = Notification.where('account_id = ?', current_user.id)
+      notifications = Notification.where('account_id = ?', current_user.id).order(created_at: sort_order)
       if notifications.present?
         render json: NotificationSerializer.new(notifications, meta: {
             message: "List of notifications."}).serializable_hash, status: :ok
@@ -67,5 +67,9 @@ module BxBlockNotifications
       end
       result
     end
+
+    def sort_order
+     params[:sort] == 'newest' ? :asc : :desc
+   end
   end
 end
