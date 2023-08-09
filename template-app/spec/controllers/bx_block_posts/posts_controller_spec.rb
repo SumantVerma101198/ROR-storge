@@ -44,7 +44,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           data: {
             type: 'post',
             attributes: {
-            tags: "@user_name"
+            tags: "@user_name100"
             }
           }
         }
