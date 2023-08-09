@@ -5,6 +5,8 @@ RSpec.describe BxBlockPosts::Post, type: :model do
   let(:content_type) { 'image/jpeg' }
 
   describe "Association" do
+    it { should belong_to(:original_post).class_name('BxBlockPosts::Post').optional }
+    it { should have_many(:shared_posts).class_name('BxBlockPosts::Post').with_foreign_key('original_post_id') }
     it { should belong_to(:account).class_name('AccountBlock::Account') }
     it { should belong_to(:set_location).class_name('BxBlockAddStory::SetLocation').optional }
   end

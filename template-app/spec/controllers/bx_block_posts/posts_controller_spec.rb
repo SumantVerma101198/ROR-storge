@@ -11,6 +11,22 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
 
   describe '#index' do
     context 'when posts are present' do
+      let!(:all_posts1) { create_list(:post, 3) }
+      let!(:all_posts2) { create_list(:post, 3) }
+
+      before do
+        allow(controller).to receive(:current_user).and_return(@user)
+      end
+
+      it 'renders all posts' do
+        @user.posts << all_posts1
+        @user.posts << all_posts2
+        get :index, params: { token: @token }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'when posts are not present' do
       let!(:all_posts) { create_list(:post, 3) }
       it 'renders all posts' do
         get :index, params: { token: @token }
@@ -22,15 +38,35 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
   describe '#create' do
     context 'create post' do
       let(:email_account) { FactoryBot.create(:email_account) }
-      it 'successfully create post' do
+      it 'will not successfully create post' do
+        params = {
+          token: @token,
+          data: {
+            type: 'post',
+            attributes: {
+            tags: "@user_name"
+            }
+          }
+        }
+        post :create, params: params
+        expect(response).to have_http_status(422)
+      end
+    end
+
+    context 'create post' do
+      let(:email_account) { FactoryBot.create(:email_account) }
+      let(:original_post) { FactoryBot.create(:post) }
+
+      it 'successfully create post with original_post_id' do
         params = {
           token: @token,
           data: {
             type: 'post',
             attributes: {
               body: "This is body",
-              tags: "@mention",
-              account_id: email_account.id
+              tags: [email_account.user_name],
+              account_id: email_account.id,
+              original_post_id: original_post.id
             }
           }
         }
@@ -38,18 +74,20 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
         expect(response).to have_http_status(200)
       end
 
-      it 'will not successfully create post' do
+      it 'successfully create post without original_post_id' do
         params = {
           token: @token,
           data: {
             type: 'post',
             attributes: {
-              tags: "@mention"
+              body: "This is body",
+              tags: [email_account.user_name],
+              account_id: email_account.id
             }
           }
         }
         post :create, params: params
-        expect(response).to have_http_status(422)
+        expect(response).to have_http_status(200)
       end
     end
   end
