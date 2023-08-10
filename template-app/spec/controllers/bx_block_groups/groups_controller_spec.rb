@@ -9,6 +9,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
     @invitation = FactoryBot.create(:group_invitations)
     @invitation1 = FactoryBot.create(:group_invitations)
     @invitation2 = FactoryBot.create(:group_invitations)
+    @invitation3 = FactoryBot.create(:group_invitations, is_admin: true)
   end
 
   describe '#index' do
@@ -233,7 +234,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
   describe '#accept_invitation' do
     it 'accepts the invitation' do
       request.headers.merge!({ token: @token })
-      put :accept_invitation, params: { invitation_id: @invitation.id, status: 1 }
+      put :accept_invitation, params: { invitation_id: @invitation3.id, status: 1}
       expect(response).to have_http_status(:ok)
       parsed_response = JSON.parse(response.body)
       expect(parsed_response['message']).to eq('Invitation accepted. User was successfully added to the group.')
@@ -241,7 +242,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
 
     it 'rejects the invitation' do
       request.headers.merge!({ token: @token })
-      put :accept_invitation, params: { invitation_id: @invitation1.id, status: 2 }
+      put :accept_invitation, params: { invitation_id: @invitation3.id, status: 2 }
       expect(response).to have_http_status(:ok)
       parsed_response = JSON.parse(response.body)
       expect(parsed_response['message']).to eq('invitations rejected by user.')
@@ -249,7 +250,7 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
 
     it 'undoes request rejection' do
       request.headers.merge!({ token: @token })
-      put :accept_invitation, params: { invitation_id: @invitation2.id, status: 3 }
+      put :accept_invitation, params: { invitation_id: @invitation3.id, status: 3 }
       expect(response).to have_http_status(:ok)
       parsed_response = JSON.parse(response.body)
       expect(parsed_response['message']).to eq('Request rejection undone.')

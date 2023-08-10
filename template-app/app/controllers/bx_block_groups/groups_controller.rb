@@ -110,6 +110,8 @@ module BxBlockGroups
         invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account_id: current_user.id, status: 1,
                                                       is_admin: true)
         invite_accounts(params[:account_ids]) if params[:account_ids].present?
+        account_ids =  params[:account_ids]
+        @group.send_group_created_notification(account_ids, @group)
         render json: GroupSerializer.new(@group).serializable_hash, status: :ok
       else
         render json: { errors: @group.errors }, status: :unprocessable_entity
@@ -146,15 +148,15 @@ module BxBlockGroups
         if invitation.present?
           requested_accounts << invitation.account_id
         else
-          invitation = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
-          invitations << invitation
-
-            BxBlockPushNotifications::PushNotification.create(push_notificable_id: invitation.id,
-            push_notificable_type: invitation.class.name,
-            account_id: invitation.account_id,
+          @invitation = BxBlockGroups::Invitation.create(group_id: group_id, account: account)
+          invitations << @invitation
+            BxBlockPushNotifications::PushNotification.create(push_notificable_id: @invitation.id,
+            push_notificable_type: @invitation.class.name,
+            account_id: @invitation.account_id,
             remarks: "You have a new group invitation from #{@group.name}")           
         end
       end
+      @invitation.send_invite_notification(account_ids, @invitation.group_id) if @invitation.present?
       render json: { message: 'Invitations were sent successfully.', Already_requested_accounts: requested_accounts,
                      invitations: invitations }
     end
@@ -173,6 +175,7 @@ module BxBlockGroups
       if found_member
         @post.account = current_user
         if @post.save
+          @group.create_post_notification(account_ids, current_user)
             BxBlockPushNotifications::PushNotification.create(push_notificable_id: @post.id,
             push_notificable_type: @post.class.name,
             account_id: @post.account_id,
@@ -218,13 +221,26 @@ module BxBlockGroups
     def accept_invitation
       invitation = BxBlockGroups::Invitation.find_by(id: params[:invitation_id])
       status = params[:status]
+      @account_id = BxBlockGroups::Invitation.where(group_id: invitation.group_id, is_admin: true).pluck(:account_id) if invitation.present?
       if invitation.present?
         if status.to_i == 1
           invitation.update(status: 1)
+          BxBlockNotifications::Notification.create!(
+						headings: "Invite Accepted",
+						contents: "#{current_user.user_name} accepted your group invite.",
+            created_by: current_user.id,
+            app_url: '',
+						account_id: @account_id.first)
           render json: { message: 'Invitation accepted. User was successfully added to the group.',
                          invitation: invitation }
         elsif status.to_i == 2
           invitation.update(status: 2)
+          BxBlockNotifications::Notification.create!(
+						headings: "Invite Rejected",
+						contents: "#{current_user.user_name} rejected your group invite.",
+            created_by: current_user.id,
+            app_url: '',
+						account_id: @account_id.first)
           render json: { message: 'invitations rejected by user.', invitation: invitation }
         elsif status.to_i == 3
           invitation.update(status: nil)
