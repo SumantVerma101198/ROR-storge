@@ -25,5 +25,22 @@ module BxBlockGroups
         )     
       end
     end
+
+    def create_post_notification(account_ids , posted_by)
+      message = "'#{posted_by.user_name}' posted a post in a #{name}"
+      notification_type = 'Group Post'
+
+      accounts = AccountBlock::Account.where.not(id: posted_by.id).where(id: account_ids)
+      accounts.each do |account|
+      BxBlockNotifications::Notification.create(
+        headings: message,
+        contents: notification_type,
+        created_by: posted_by.id,
+        app_url: '',
+        account_id: account.id
+      )     
+      end
+    end
+
   end
 end
