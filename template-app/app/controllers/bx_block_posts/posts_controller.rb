@@ -93,6 +93,28 @@ module BxBlockPosts
       end
     end
 
+    def create_report_notification
+      post =  BxBlockPosts::Post.find_by(id: params[:data][:attributes][:post_id])
+
+      if post.present?
+        report = current_user&.reports.find_by(post_id: post&.id)
+        if !report.present?
+          report = BxBlockPosts::Report.new(report_params)
+          report.account_id = current_user.id
+          if report.save
+
+            report_notification = posts_notifications(report.reason.capitalize, 'Report created', current_user.id, nil)
+
+            render json: { message: "Post reported!", data: post, report_notification: report_notification }, status: :ok
+          end
+        else
+          render json: { message: "Post already reported!" }, status: :ok
+        end
+      else
+         render json: { message: "No Post Available", data: ["No Post Available"] }, status: :ok
+      end
+    end
+
     private
 
     def posts_notifications(headings, contents, account_id, created_by)
@@ -103,6 +125,10 @@ module BxBlockPosts
         account_id: account_id,
         created_by: created_by
       )
+    end
+
+    def report_params
+    	params.require(:data).require(:attributes).permit(:post_id, :account_id, :reason)
     end
 
     def post_params

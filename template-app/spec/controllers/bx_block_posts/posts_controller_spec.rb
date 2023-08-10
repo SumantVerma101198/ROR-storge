@@ -131,7 +131,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
 
   describe "#destroy" do
     context 'delete post' do
-    let!(:post) { FactoryBot.create(:post, account: @user) }
+      let!(:post) { FactoryBot.create(:post, account: @user) }
       it "destroys all posts and returns success message" do
         delete :destroy, params: { token: @token, id: post.id }
         expect(response).to have_http_status(200)
@@ -160,6 +160,34 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
     it "does not creates a chat and quick message between two users" do
       post :chat_and_quick_message, params: { token: @token, data: { attributes: { message: "Hye, everyone", is_mark_read: false } } }
       expect(response).to have_http_status(200)
+    end
+  end
+
+  describe "#create_report_notification" do
+    context 'creating report notification when post id is present' do
+      it "creates a reports notification" do
+        @post  = BxBlockPosts::Post.create( body: "This is testing area", tags: "@tagged",account_id: @user.id)
+
+        post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "offensive", post_id: @post.id } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "does not create notification because post is not present" do
+      it "does not creates a reports notification" do
+        post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "offensive" } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "when post is already reported" do
+      it "renders a JSON response with a message indicating that the post has already been reported" do
+        @post  = BxBlockPosts::Post.create( body: "This is body", tags: "@mention",account_id: @user.id)
+        report = BxBlockPosts::Report.create!(post_id: @post.id, account_id: @user.id, reason: "offensive")
+
+        post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "abussive", post_id: @post.id } } }
+        expect(JSON.parse(response.body)["message"]).to eq("Post already reported!")
+      end
     end
   end
 end
