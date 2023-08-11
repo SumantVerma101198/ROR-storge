@@ -182,7 +182,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
 
     context "when post is already reported" do
       it "renders a JSON response with a message indicating that the post has already been reported" do
-        @post  = BxBlockPosts::Post.create( body: "This is body", tags: "@mention",account_id: @user.id)
+        @post  = BxBlockPosts::Post.create(body: "This is body", tags: "@mention",account_id: @user.id)
         report = BxBlockPosts::Report.create!(post_id: @post.id, account_id: @user.id, reason: "offensive")
 
         post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "abussive", post_id: @post.id } } }
