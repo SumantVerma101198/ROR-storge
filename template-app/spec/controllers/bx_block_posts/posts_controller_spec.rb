@@ -190,4 +190,28 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
       end
     end
   end
+
+  describe "#reported_post_delete_notification" do
+    context 'creating notification when reported post is delete' do
+      it "creates a notification when reported post gets deleted" do
+        @post  = BxBlockPosts::Post.create( body: "This is testing area", tags: "@tagged",account_id: @user.id)
+
+        @report = BxBlockPosts::Report.create(post_id: @post.id, reason: "irrelevant", account_id: @user.id)
+
+        @post.reports << @report
+
+        post :reported_post_delete_notification, params: { token: @token, data: { attributes: { post_id: @post.id } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'not creating notification when reported post is delete' do
+      it " not creates a notification when reported post gets deleted" do
+        @post  = BxBlockPosts::Post.create( body: "This is testing area", tags: "@tagged",account_id: @user.id)
+
+        post :reported_post_delete_notification, params: { token: @token, data: { attributes: { post_id: @post.id } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
 end

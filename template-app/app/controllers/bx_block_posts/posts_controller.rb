@@ -115,6 +115,19 @@ module BxBlockPosts
       end
     end
 
+    def reported_post_delete_notification
+      post = Post.find(delete_post_params[:post_id])
+      if post.reports.present?
+        account_reported_id = post.reports.first.account_id
+        if post.destroy
+          notify = posts_notifications('Post Deleted', 'Your reported post has been deleted', account_reported_id, nil)
+          render json: { message: "Post deleted!" , data: post, destroyed_notification: notify }, status: :ok
+        end
+      else
+        render json: { message: "Reports are not present on this post" }, status: :ok
+      end
+    end
+
     private
 
     def posts_notifications(headings, contents, account_id, created_by)
@@ -135,6 +148,10 @@ module BxBlockPosts
       params.require(:data)
             .require(:attributes)
             .permit(:message, :body, :mention, :account_id, :location, :set_location_id, :original_post_id, images: [], attachments: [], tags: [])
+    end
+
+    def delete_post_params
+      params.require(:data).require(:attributes).permit(:post_id)
     end
   end
 end

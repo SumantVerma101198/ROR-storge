@@ -154,6 +154,7 @@ Rails.application.routes.draw do
     get 'report_post', to: 'report#report_post'
     post '/chat_and_quick_message', to: 'posts#chat_and_quick_message'
     post '/create_report_notification', to: 'posts#create_report_notification'
+    post '/reported_post_delete_notification', to: 'posts#reported_post_delete_notification'
   end
 
   namespace :bx_block_comments do
