@@ -93,6 +93,41 @@ module BxBlockPosts
       end
     end
 
+    def create_report_notification
+      post =  BxBlockPosts::Post.find_by(id: params[:data][:attributes][:post_id])
+
+      if post.present?
+        report = current_user&.reports.find_by(post_id: post&.id)
+        if !report.present?
+          report = BxBlockPosts::Report.new(report_params)
+          report.account_id = current_user.id
+          if report.save
+
+            report_notification = posts_notifications(report.reason.capitalize, 'Report created', current_user.id, nil)
+
+            render json: { message: "Post reported!", data: post, report_notification: report_notification }, status: :ok
+          end
+        else
+          render json: { message: "Post already reported!" }, status: :ok
+        end
+      else
+         render json: { message: "No Post Available", data: ["No Post Available"] }, status: :ok
+      end
+    end
+
+    def reported_post_delete_notification
+      post = Post.find(delete_post_params[:post_id])
+      if post.reports.present?
+        account_reported_id = post.reports.first.account_id
+        if post.destroy
+          notify = posts_notifications('Post Deleted', 'Your reported post has been deleted', account_reported_id, nil)
+          render json: { message: "Post deleted!" , data: post, destroyed_notification: notify }, status: :ok
+        end
+      else
+        render json: { message: "Reports are not present on this post" }, status: :ok
+      end
+    end
+
     private
 
     def posts_notifications(headings, contents, account_id, created_by)
@@ -105,10 +140,18 @@ module BxBlockPosts
       )
     end
 
+    def report_params
+    	params.require(:data).require(:attributes).permit(:post_id, :account_id, :reason)
+    end
+
     def post_params
       params.require(:data)
             .require(:attributes)
             .permit(:message, :body, :mention, :account_id, :location, :set_location_id, :original_post_id, images: [], attachments: [], tags: [])
+    end
+
+    def delete_post_params
+      params.require(:data).require(:attributes).permit(:post_id)
     end
   end
 end
