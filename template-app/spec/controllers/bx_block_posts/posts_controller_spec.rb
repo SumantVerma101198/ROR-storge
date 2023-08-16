@@ -44,7 +44,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           data: {
             type: 'post',
             attributes: {
-            tags: "@user_name"
+            tags: "@user_name100"
             }
           }
         }
@@ -63,7 +63,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           data: {
             type: 'post',
             attributes: {
-              body: "This is body",
+              body: "This is new body",
               tags: [email_account.user_name],
               account_id: email_account.id,
               original_post_id: original_post.id
@@ -80,7 +80,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
           data: {
             type: 'post',
             attributes: {
-              body: "This is body",
+              body: "This is description",
               tags: [email_account.user_name],
               account_id: email_account.id
             }
@@ -131,7 +131,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
 
   describe "#destroy" do
     context 'delete post' do
-    let!(:post) { FactoryBot.create(:post, account: @user) }
+      let!(:post) { FactoryBot.create(:post, account: @user) }
       it "destroys all posts and returns success message" do
         delete :destroy, params: { token: @token, id: post.id }
         expect(response).to have_http_status(200)
@@ -160,6 +160,58 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
     it "does not creates a chat and quick message between two users" do
       post :chat_and_quick_message, params: { token: @token, data: { attributes: { message: "Hye, everyone", is_mark_read: false } } }
       expect(response).to have_http_status(200)
+    end
+  end
+
+  describe "#create_report_notification" do
+    context 'creating report notification when post id is present' do
+      it "creates a reports notification" do
+        @post  = BxBlockPosts::Post.create( body: "This is description area", tags: "@tagged45",account_id: @user.id)
+
+        post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "offensive", post_id: @post.id } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "does not create notification because post is not present" do
+      it "does not creates a reports notification" do
+        post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "offensive" } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "when post is already reported" do
+      it "renders a JSON response with a message indicating that the post has already been reported" do
+        @post  = BxBlockPosts::Post.create(body: "This is body", tags: "@mention",account_id: @user.id)
+        report = BxBlockPosts::Report.create!(post_id: @post.id, account_id: @user.id, reason: "offensive")
+
+        post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "abussive", post_id: @post.id } } }
+        expect(JSON.parse(response.body)["message"]).to eq("Post already reported!")
+      end
+    end
+  end
+
+  describe "#reported_post_delete_notification" do
+    context 'creating notification when reported post is delete' do
+      it "creates a notification when reported post gets deleted" do
+        @post  = BxBlockPosts::Post.create( body: "This is descripion area", tags: "@tagged78",account_id: @user.id)
+
+        @report = BxBlockPosts::Report.create(post_id: @post.id, reason: "irrelevant", account_id: @user.id)
+
+        @post.reports << @report
+
+        post :reported_post_delete_notification, params: { token: @token, data: { attributes: { post_id: @post.id } } }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'not creating notification when reported post is delete' do
+      it " not creates a notification when reported post gets deleted" do
+        @post  = BxBlockPosts::Post.create( body: "This is testing area", tags: "@tagged12",account_id: @user.id)
+
+        post :reported_post_delete_notification, params: { token: @token, data: { attributes: { post_id: @post.id } } }
+        expect(response).to have_http_status(:ok)
+      end
     end
   end
 end

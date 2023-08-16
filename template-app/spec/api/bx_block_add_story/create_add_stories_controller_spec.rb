@@ -36,7 +36,6 @@ RSpec.describe BxBlockAddStory::CreateAddStoriesController, type: :controller do
           token: @token,
           data: {
             attributes: {
-              text: "Hello",
               tags: "@wayne",
               account_id: @user.id,
             }
@@ -62,7 +61,7 @@ RSpec.describe BxBlockAddStory::CreateAddStoriesController, type: :controller do
 
   describe "#update " do
     it 'will update a story' do
-      put :update, params: { token: @token, id: create_add_story.id, "data": { "attributes": { "text": "New data", "tags": "@evans", "account_id": @user.id } } }
+      put :update, params: { token: @token, id: create_add_story.id, "data": { "attributes": { "tags": "@evans", "account_id": @user.id } } }
       expect(response).to have_http_status(200)
     end
   end
