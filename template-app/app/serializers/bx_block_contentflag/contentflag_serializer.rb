@@ -1,6 +1,11 @@
 class BxBlockContentflag::ContentflagSerializer
   include JSONAPI::Serializer
   attributes 
+
+   attributes :account do |object|
+        object.account
+      end
+      
    attributes :location do |object|
         object.location
       end
