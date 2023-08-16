@@ -49,5 +49,6 @@ module App
     config.middleware.use ActionDispatch::Session::CookieStore, 
     config.session_options
     config.middleware.use Rack::MethodOverride
+    config.active_job.queue_adapter = :sidekiq
   end
 end

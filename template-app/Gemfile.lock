@@ -90,28 +90,28 @@ GEM
       zeitwerk (~> 2.2, >= 2.2.2)
     acts-as-taggable-on (7.0.0)
       activerecord (>= 5.0, < 6.2)
-    addressable (2.8.1)
+    addressable (2.8.5)
       public_suffix (>= 2.0.2, < 6.0)
-    anyway_config (2.3.1)
+    anyway_config (2.5.1)
       ruby-next-core (>= 0.14.0)
     arbre (1.5.0)
       activesupport (>= 3.0.0, < 7.1)
       ruby2_keywords (>= 0.0.2, < 1.0)
     aws-eventstream (1.2.0)
-    aws-partitions (1.714.0)
-    aws-sdk-core (3.170.0)
+    aws-partitions (1.803.0)
+    aws-sdk-core (3.180.3)
       aws-eventstream (~> 1, >= 1.0.2)
       aws-partitions (~> 1, >= 1.651.0)
       aws-sigv4 (~> 1.5)
       jmespath (~> 1, >= 1.6.1)
-    aws-sdk-kms (1.62.0)
-      aws-sdk-core (~> 3, >= 3.165.0)
+    aws-sdk-kms (1.71.0)
+      aws-sdk-core (~> 3, >= 3.177.0)
       aws-sigv4 (~> 1.1)
-    aws-sdk-s3 (1.119.1)
-      aws-sdk-core (~> 3, >= 3.165.0)
+    aws-sdk-s3 (1.132.1)
+      aws-sdk-core (~> 3, >= 3.179.0)
       aws-sdk-kms (~> 1)
-      aws-sigv4 (~> 1.4)
-    aws-sigv4 (1.5.2)
+      aws-sigv4 (~> 1.6)
+    aws-sigv4 (1.6.0)
       aws-eventstream (~> 1, >= 1.0.2)
     bcrypt (3.1.16)
     builder (3.2.4)
@@ -143,7 +143,7 @@ GEM
       builder_base
       builder_json_web_token
       rails (~> 6.0.3, >= 6.0.3.6)
-    bx_block_address-07f1bf4f (0.0.8)
+    bx_block_address-07f1bf4f (0.0.11)
       account_block
       builder_base
       builder_json_web_token
@@ -152,7 +152,7 @@ GEM
     bx_block_admin (0.0.15)
       builder_base
       devise
-    bx_block_appointment_management-eb816fd3 (0.0.11)
+    bx_block_appointment_management-eb816fd3 (0.0.18)
       account_block
       builder_base
       builder_json_web_token
@@ -198,9 +198,9 @@ GEM
       carrierwave-aws
       searchkick
       streamio-ffmpeg
-    bx_block_cors (0.0.3)
+    bx_block_cors (0.0.4)
       builder_base
-    bx_block_coupon_cg-1da92412 (0.0.3)
+    bx_block_coupon_cg-1da92412 (0.0.5)
       account_block
       builder_base
       builder_json_web_token
@@ -217,12 +217,12 @@ GEM
       builder_json_web_token
       bx_block_login-3d0582b5
       geokit-rails
-    bx_block_favourites (0.0.4)
+    bx_block_favourites (0.0.6)
       account_block
       builder_base
       builder_json_web_token
       bx_block_login-3d0582b5
-    bx_block_fedex_integration-c7604a00 (0.0.4)
+    bx_block_fedex_integration-c7604a00 (0.0.7)
       account_block
       builder_base
       builder_json_web_token
@@ -320,7 +320,7 @@ GEM
       bx_block_categories-acd0763f
       byebug
       fcm
-    bx_block_request_management (0.0.9)
+    bx_block_request_management (0.0.15)
       account_block
       builder_base
       builder_json_web_token
@@ -351,8 +351,8 @@ GEM
       bx_block_custom_form-63cd533b
       bx_block_login-3d0582b5
     byebug (11.1.3)
-    cancancan (3.4.0)
-    carrierwave (2.2.3)
+    cancancan (3.5.0)
+    carrierwave (2.2.4)
       activemodel (>= 5.0.0)
       activesupport (>= 5.0.0)
       addressable (~> 2.6)
@@ -360,11 +360,11 @@ GEM
       marcel (~> 1.0.0)
       mini_mime (>= 0.1.3)
       ssrf_filter (~> 1.0)
-    carrierwave-aws (1.5.0)
+    carrierwave-aws (1.6.0)
       aws-sdk-s3 (~> 1.0)
-      carrierwave (~> 2.0)
-    concurrent-ruby (1.2.0)
-    connection_pool (2.3.0)
+      carrierwave (>= 2.0, < 4)
+    concurrent-ruby (1.2.2)
+    connection_pool (2.4.1)
     countries (3.0.1)
       i18n_data (~> 0.10.0)
       sixarm_ruby_unaccent (~> 1.1)
@@ -377,7 +377,7 @@ GEM
       database_cleaner-core (~> 2.0.0)
     database_cleaner-core (2.0.1)
     date (3.3.3)
-    devise (4.9.0)
+    devise (4.9.2)
       bcrypt (~> 3.0)
       orm_adapter (~> 0.1)
       railties (>= 4.1.0)
@@ -387,10 +387,16 @@ GEM
     dnsruby (1.70.0)
       simpleidn (~> 0.2.1)
     docile (1.4.0)
+    dotenv (2.8.1)
+    dotenv-rails (2.8.1)
+      dotenv (= 2.8.1)
+      railties (>= 3.2)
     dry-initializer (3.0.4)
     email_verifier (0.1.0)
       dnsruby (>= 1.5)
     erubi (1.12.0)
+    et-orbi (1.2.7)
+      tzinfo
     factory_bot (6.2.1)
       activesupport (>= 5.0.0)
     factory_bot_rails (6.2.0)
@@ -398,7 +404,7 @@ GEM
       railties (>= 5.0.0)
     faker (2.22.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.7.4)
+    faraday (2.7.10)
       faraday-net_http (>= 2.0, < 3.1)
       ruby2_keywords (>= 0.0.4)
     faraday-net_http (3.0.2)
@@ -411,7 +417,10 @@ GEM
     formtastic (4.0.0)
       actionpack (>= 5.2.0)
     formtastic_i18n (0.7.0)
-    geocoder (1.8.1)
+    fugit (1.8.1)
+      et-orbi (~> 1, >= 1.2.7)
+      raabro (~> 1.4)
+    geocoder (1.8.2)
     geokit (1.14.0)
     geokit-rails (2.5.0)
       geokit (~> 1.5)
@@ -422,7 +431,7 @@ GEM
       activemodel (>= 4.2, < 6.1)
       activerecord (>= 4.2, < 6.1)
       request_store (~> 1.0)
-    googleauth (1.3.0)
+    googleauth (1.7.0)
       faraday (>= 0.17.3, < 3.a)
       jwt (>= 1.4, < 3.0)
       memoist (~> 0.16)
@@ -434,7 +443,7 @@ GEM
       activesupport (>= 5.2)
     hashie (5.0.0)
     htmlentities (4.3.4)
-    i18n (1.12.0)
+    i18n (1.14.1)
       concurrent-ruby (~> 1.0)
     i18n_data (0.10.0)
     image_processing (1.12.2)
@@ -446,7 +455,7 @@ GEM
       railties (>= 5.2, < 7.1)
       responders (>= 2, < 4)
     jmespath (1.6.2)
-    jquery-rails (4.5.1)
+    jquery-rails (4.6.0)
       rails-dom-testing (>= 1, < 3)
       railties (>= 4.2.0)
       thor (>= 0.14, < 2.0)
@@ -458,7 +467,7 @@ GEM
     jsonapi.rb (2.0.1)
       jsonapi-serializer
       rack
-    jwt (2.6.0)
+    jwt (2.7.1)
     kaminari (1.2.2)
       activesupport (>= 4.1.0)
       kaminari-actionview (= 1.2.2)
@@ -471,9 +480,9 @@ GEM
       activerecord
       kaminari-core (= 1.2.2)
     kaminari-core (1.2.2)
-    loofah (2.19.1)
+    loofah (2.21.3)
       crass (~> 1.0.2)
-      nokogiri (>= 1.5.9)
+      nokogiri (>= 1.12.0)
     mail (2.8.1)
       mini_mime (>= 0.1.1)
       net-imap
@@ -483,13 +492,13 @@ GEM
     memoist (0.16.2)
     method_source (1.0.0)
     mini_magick (4.12.0)
-    mini_mime (1.1.2)
-    minitest (5.17.0)
+    mini_mime (1.1.5)
+    minitest (5.19.0)
     mock_redis (0.34.0)
       ruby2_keywords
     multi_json (1.15.0)
     multi_xml (0.6.0)
-    net-imap (0.3.4)
+    net-imap (0.3.7)
       date
       net-protocol
     net-pop (0.1.2)
@@ -498,7 +507,7 @@ GEM
       timeout
     net-smtp (0.3.3)
       net-protocol
-    nio4r (2.5.8)
+    nio4r (2.5.9)
     nokogiri (1.13.10-x86_64-linux)
       racc (~> 1.4)
     oauth2 (2.0.9)
@@ -510,24 +519,25 @@ GEM
       version_gem (~> 1.1)
     orm_adapter (0.5.0)
     os (1.1.4)
-    pg (1.4.5)
+    pg (1.5.3)
     phonelib (0.6.47)
-    prometheus-client (2.1.0)
+    prometheus-client (4.2.1)
     public_activity (2.0.2)
       actionpack (>= 5.0.0)
       activerecord (>= 5.0)
       i18n (>= 0.5.0)
       railties (>= 5.0.0)
-    public_suffix (5.0.1)
+    public_suffix (5.0.3)
     puma (4.3.12)
       nio4r (~> 2.0)
-    pundit (2.3.0)
+    pundit (2.3.1)
       activesupport (>= 3.0.0)
-    racc (1.6.2)
-    rack (2.2.6.2)
-    rack-cors (2.0.0)
+    raabro (1.4.0)
+    racc (1.7.1)
+    rack (2.2.8)
+    rack-cors (2.0.1)
       rack (>= 2.0.0)
-    rack-test (2.0.2)
+    rack-test (2.1.0)
       rack (>= 1.3)
     rails (6.0.3.6)
       actioncable (= 6.0.3.6)
@@ -544,8 +554,9 @@ GEM
       bundler (>= 1.3.0)
       railties (= 6.0.3.6)
       sprockets-rails (>= 2.0.0)
-    rails-dom-testing (2.0.3)
-      activesupport (>= 4.2.0)
+    rails-dom-testing (2.2.0)
+      activesupport (>= 5.0.0)
+      minitest
       nokogiri (>= 1.6)
     rails-html-sanitizer (1.5.0)
       loofah (~> 2.19, >= 2.19.1)
@@ -560,10 +571,7 @@ GEM
       activerecord (>= 5.2.4)
       activesupport (>= 5.2.4)
       i18n
-    redis (5.0.6)
-      redis-client (>= 0.9.0)
-    redis-client (0.12.2)
-      connection_pool
+    redis (4.8.1)
     request_store (1.5.1)
       rack (>= 1.4)
     responders (3.1.0)
@@ -576,12 +584,12 @@ GEM
       rspec-core (~> 3.12.0)
       rspec-expectations (~> 3.12.0)
       rspec-mocks (~> 3.12.0)
-    rspec-core (3.12.1)
+    rspec-core (3.12.2)
       rspec-support (~> 3.12.0)
-    rspec-expectations (3.12.2)
+    rspec-expectations (3.12.3)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.12.0)
-    rspec-mocks (3.12.3)
+    rspec-mocks (3.12.6)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.12.0)
     rspec-rails (5.1.2)
@@ -595,19 +603,19 @@ GEM
     rspec-sonarqube-formatter (1.5.0)
       htmlentities (~> 4.3.3)
       rspec (~> 3.0)
-    rspec-support (3.12.0)
-    rswag (2.8.0)
-      rswag-api (= 2.8.0)
-      rswag-specs (= 2.8.0)
-      rswag-ui (= 2.8.0)
-    rswag-api (2.8.0)
+    rspec-support (3.12.1)
+    rswag (2.10.1)
+      rswag-api (= 2.10.1)
+      rswag-specs (= 2.10.1)
+      rswag-ui (= 2.10.1)
+    rswag-api (2.10.1)
       railties (>= 3.1, < 7.1)
-    rswag-specs (2.8.0)
+    rswag-specs (2.10.1)
       activesupport (>= 3.1, < 7.1)
       json-schema (>= 2.2, < 4.0)
       railties (>= 3.1, < 7.1)
       rspec-core (>= 2.14)
-    rswag-ui (2.8.0)
+    rswag-ui (2.10.1)
       actionpack (>= 3.1, < 7.1)
       railties (>= 3.1, < 7.1)
     ruby-next-core (0.15.3)
@@ -626,7 +634,7 @@ GEM
       sprockets (> 3.0)
       sprockets-rails
       tilt
-    searchkick (5.2.0)
+    searchkick (5.2.4)
       activemodel (>= 5.2)
       hashie
     shoulda-matchers (4.5.1)
@@ -635,6 +643,9 @@ GEM
       connection_pool (>= 2.2.2)
       rack (~> 2.0)
       redis (>= 4.2.0)
+    sidekiq-cron (1.9.1)
+      fugit (~> 1.8)
+      sidekiq (>= 4.2.1)
     sidekiq_alive (2.1.7)
       sidekiq
       webrick
@@ -650,7 +661,7 @@ GEM
     simplecov-html (0.10.2)
     simpleidn (0.2.1)
       unf (~> 0.1.4)
-    sixarm_ruby_unaccent (1.2.0)
+    sixarm_ruby_unaccent (1.2.2)
     snaky_hash (2.0.1)
       hashie
       version_gem (~> 1.1, >= 1.1.1)
@@ -667,13 +678,13 @@ GEM
     ssrf_filter (1.1.1)
     streamio-ffmpeg (3.0.2)
       multi_json (~> 1.8)
-    thor (1.2.1)
+    thor (1.2.2)
     thread_safe (0.3.6)
-    tilt (2.1.0)
-    timeout (0.3.2)
-    twilio-ruby (5.74.3)
+    tilt (2.2.0)
+    timeout (0.4.0)
+    twilio-ruby (6.4.0)
       faraday (>= 0.9, < 3.0)
-      jwt (>= 1.5, <= 2.6)
+      jwt (>= 1.5, < 3.0)
       nokogiri (>= 1.6, < 2.0)
     tzinfo (1.2.11)
       thread_safe (~> 0.1)
@@ -681,30 +692,30 @@ GEM
       unf_ext
     unf_ext (0.0.8.2)
     unicode_utils (1.4.0)
-    version_gem (1.1.1)
+    version_gem (1.1.3)
     warden (1.2.9)
       rack (>= 2.0.9)
     webrick (1.8.1)
-    websocket-driver (0.7.5)
+    websocket-driver (0.7.6)
       websocket-extensions (>= 0.1.0)
     websocket-extensions (0.1.5)
     wisper (2.0.1)
-    yabeda (0.11.0)
+    yabeda (0.12.0)
       anyway_config (>= 1.0, < 3)
       concurrent-ruby
       dry-initializer
     yabeda-http_requests (0.2.0)
       sniffer
       yabeda
-    yabeda-prometheus (0.8.0)
-      prometheus-client (>= 0.10, < 3.0)
+    yabeda-prometheus (0.9.0)
+      prometheus-client (>= 3.0, < 5.0)
       rack
       yabeda (~> 0.10)
     yabeda-puma-plugin (0.7.1)
       json
       puma
       yabeda (~> 0.5)
-    yabeda-rails (0.8.1)
+    yabeda-rails (0.9.0)
       activesupport
       anyway_config (>= 1.3, < 3)
       railties
@@ -716,7 +727,7 @@ GEM
     yaml_db (0.7.0)
       rails (>= 3.0)
       rake (>= 0.8.7)
-    zeitwerk (2.6.7)
+    zeitwerk (2.6.11)
 
 PLATFORMS
   x86_64-linux
@@ -763,18 +774,22 @@ DEPENDENCIES
   byebug
   database_cleaner
   devise
+  dotenv-rails
   email_verifier
   factory_bot_rails
   faker
+  fcm
   mock_redis (= 0.34.0)
   pg (>= 0.18, < 2.0)
   puma (~> 4.1)
   rack-cors
+  redis
   rspec-rails (= 5.1.2)
   rspec-sonarqube-formatter (= 1.5.0)
   sassc-rails
   shoulda-matchers (~> 4.0)
   sidekiq (~> 6.1.0)
+  sidekiq-cron (= 1.9.1)
   sidekiq_alive
   simplecov (= 0.17.0)
   tzinfo-data

@@ -77,6 +77,10 @@ end
 gem 'sidekiq_alive'
 gem 'sidekiq', '~> 6.1.0'
 
+# gem 'sidekiq', '~> 6.5', '>= 6.5.8'
+# gem 'redis', '>= 4.5.0', '< 5'
+gem 'sidekiq-cron', '1.9.1'
+
 gem "yabeda-prometheus"    # Base
 gem "yabeda-rails"         #API endpoint monitoring
 gem "yabeda-http_requests" #External request monitoring
