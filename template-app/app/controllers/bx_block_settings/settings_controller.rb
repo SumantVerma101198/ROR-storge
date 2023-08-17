@@ -56,6 +56,8 @@ module BxBlockSettings
       contact = BxBlockContact::Contact.where(account_id: current_user.id)
       notifications = BxBlockNotifications::Notification.where(account_id: current_user.id)
       posts = BxBlockPosts::Post.where(account_id: current_user.id)
+      reports = BxBlockPosts::Report.where(account_id: current_user.id)
+      stories = BxBlockAddStory::AddStory.where(account_id: current_user.id)
 
       comment.destroy_all if comment.present?
       push_notifications.destroy_all if push_notifications.present?
@@ -63,6 +65,8 @@ module BxBlockSettings
       contact.destroy_all if contact.present?
       notifications.destroy_all if notifications.present?
       posts.destroy_all if posts.present?
+      reports.destroy_all if reports.present?
+      stories.destroy_all if stories.present?
     end
 
     private

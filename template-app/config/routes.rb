@@ -207,4 +207,9 @@ Rails.application.routes.draw do
     post '/non_admin_post_creation', to: 'community_forums#non_admin_post_creation'
     post '/admin_post_creation', to: 'community_forums#admin_post_creation'
   end
+
+  namespace :bx_block_contentflag do 
+    resources :contentflag
+    post '/delete', to: 'contentflag#delete'
+  end
 end
