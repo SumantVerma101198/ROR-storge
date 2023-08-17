@@ -51,7 +51,17 @@ Rails.application.routes.draw do
       end
     end
   end
-  
+
+  # -----------------content management------------------
+  namespace :bx_block_content_management do
+    resources :folders
+    resources :documents do
+      member do
+        put :move
+      end
+    end
+  end
+
   namespace :bx_block_forgot_password do
     resources :otps, only: [:create]
     resources :otp_confirmations, only: [:create]
