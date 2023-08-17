@@ -8,7 +8,9 @@ module BxBlockAddStory
     private
 
     def schedule_deletion
-      DeleteAddStoryDataWorker.perform_in(24.hours, id)
+      unless Rails.env.test?
+        DeleteAddStoryDataWorker.perform_in(24.hours, id)
+      end
     end
   end
 end
