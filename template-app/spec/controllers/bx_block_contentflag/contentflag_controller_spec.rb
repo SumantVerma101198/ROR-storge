@@ -22,7 +22,7 @@ describe BxBlockContentflag::ContentflagController, :type => :controller do
       expect(response).to have_http_status(:ok)
     end
 
-    it 'should able to list' do
+    it 'should able to list reports' do
   	  request.headers.merge! ({ token: @token })
       get :index
       expect(response).to have_http_status(:ok)
