@@ -32,7 +32,7 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
     end
 
     context 'with invalid params' do
-      it 'returns unprocessable entity status' do
+      it 'returns unprocessable entity status with invalid fields' do
         request.headers.merge!({ token: @token })
         post :create, params: { document: { title: nil } }
         expect(response).to have_http_status(:unprocessable_entity)
@@ -53,7 +53,7 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
     end
 
     context 'with invalid params' do
-      it 'returns unprocessable entity status' do
+      it 'returns unprocessable entity status if folder is nil' do
         request.headers.merge!({ token: @token })
         patch :update, params: { id: @document.id, document: { folder_id: nil } }
         expect(response).to have_http_status(:unprocessable_entity)
@@ -82,7 +82,7 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
     end
 
     context 'with missing new_folder_id' do
-      it 'returns unprocessable entity status' do
+      it 'returns unprocessable entity status if folder does not exist' do
         request.headers.merge!({ token: @token })
         post :move, params: { id: @document.id }
         expect(response).to have_http_status(:unprocessable_entity)
