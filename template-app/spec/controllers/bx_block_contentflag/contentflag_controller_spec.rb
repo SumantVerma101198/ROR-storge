@@ -6,6 +6,7 @@ describe BxBlockContentflag::ContentflagController, :type => :controller do
       @account = FactoryBot.create(:account)
       @token = BuilderJsonWebToken.encode(@account.id)
       @post = FactoryBot.create(:post)
+      @report = FactoryBot.create(:report)
      end
 
      describe '/bx_block_contentflag/deactivate' do
