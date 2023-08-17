@@ -1,6 +1,6 @@
 module BxBlockContentManagement
   class DocumentsController < ApplicationController
-    before_action :set_document, only: %i[update destroy]
+    before_action :set_document, only: %i[update destroy move]
 
     def index
       documents = BxBlockContentManagement::Document.all
@@ -29,6 +29,17 @@ module BxBlockContentManagement
       if @document.present?
         @document.destroy
         render json: { message: 'Document deleted successfully' }
+      end
+    end
+
+    def move
+      new_folder_id = params[:new_folder_id]
+      if new_folder_id.present?
+        new_folder = BxBlockContentManagement::Folder.find(new_folder_id)
+        @document.update(folder: new_folder)
+        render json: { message: 'document moved successfully ', document: @document }, status: :ok
+      else
+        render json: { errors: 'New folder ID is required' }, status: :unprocessable_entity
       end
     end
 
