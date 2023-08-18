@@ -77,7 +77,6 @@ end
 gem 'sidekiq_alive'
 gem 'sidekiq', '~> 6.1.0'
 
-# gem 'sidekiq', '~> 6.5', '>= 6.5.8'
 gem 'redis'
 gem 'sidekiq-cron', '1.9.1'
 

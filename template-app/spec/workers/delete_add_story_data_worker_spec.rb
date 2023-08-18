@@ -8,8 +8,6 @@ RSpec.describe DeleteAddStoryDataWorker, type: :worker do
       allow(BxBlockAddStory::CreateAddStory).to receive(:find_by).with(id: add_story.id).and_return(add_story)
 
       worker.perform(add_story.id)
-
-      # expect(add_story).to have_received(:destroy)
     end
 
     it 're-enqueues the worker if created less than 24 hours ago' do
