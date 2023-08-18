@@ -1,10 +1,10 @@
 module BxBlockContentManagement
   class FoldersController < ApplicationController
-    before_action :set_folder, only: %i[update destroy]
+    before_action :set_folder, only: %i[show update destroy]
 
     def index
       @folders = BxBlockContentManagement::Folder.all
-      render json: { message: 'List of folders', folders: @folders }
+      render json: ::BxBlockContentManagement::FolderSerializer.new(@folders).serializable_hash, status: :ok
     end
 
     def create
@@ -23,6 +23,10 @@ module BxBlockContentManagement
       else
         render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
       end
+    end
+    
+    def show
+      render json: ::BxBlockContentManagement::FolderSerializer.new(@folder).serializable_hash, status: :ok
     end
 
     def destroy
