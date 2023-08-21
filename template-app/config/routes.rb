@@ -55,6 +55,8 @@ Rails.application.routes.draw do
   # -----------------content management------------------
   namespace :bx_block_content_management do
     resources :folders
+    resources :image 
+      get 'search', to: 'image#search'
     resources :documents do
       member do
         put :move
@@ -212,4 +214,5 @@ Rails.application.routes.draw do
     resources :contentflag
     post '/delete', to: 'contentflag#delete'
   end
+
 end
