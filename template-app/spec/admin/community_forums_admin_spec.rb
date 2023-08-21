@@ -1,0 +1,43 @@
+require 'rails_helper'
+require 'spec_helper'
+include Warden::Test::Helpers
+
+RSpec.describe Admin::CommunityForumsController, type: :controller  do
+  render_views
+  before(:each) do
+    @admin = AdminUser.create(email: 'admin@example.com', password: 'password')
+    @admin.save
+    @user = FactoryBot.create(:account)
+    @community_forum = BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @user.id)
+    sign_in @admin
+  end
+  let(:valid_image) { fixture_file_upload(Rails.root.join('spec/fixtures/image1.png'), 'image/png') }
+
+  let(:community_forum) { BxBlockCommunityforum::CommunityForum.create!(name: Faker::Name.name, description: Faker::Markdown.emphasis, account_id: @admin.id, profile_pic: valid_image, cover_pic: valid_image) }
+
+  let(:user2) { FactoryBot.create(:account) }
+
+  describe '#index' do
+    it 'get all data' do
+      get :index, params: { id: @community_forum.id }
+      expect(response).to have_http_status(200)
+    end
+  end
+
+  describe '#create' do
+    it 'will create communtiy forum' do
+      params = {
+        token: @token,
+            name: Faker::Name.name,
+            description: Faker::Markdown.emphasis,
+            account_id: user2.id,
+            profile_pic: valid_image,
+            cover_pic: valid_image
+          }
+      post :create, params: params
+      expect(response).to have_http_status(200)
+    end
+  end
+
+
+end
