@@ -60,6 +60,8 @@ Rails.application.routes.draw do
         patch 'unhide'
       end
     end
+    resources :image 
+      get 'search', to: 'image#search'
     resources :documents do
       collection do
         get :sort_newest
@@ -229,4 +231,5 @@ Rails.application.routes.draw do
     resources :contentflag
     post '/delete', to: 'contentflag#delete'
   end
+
 end
