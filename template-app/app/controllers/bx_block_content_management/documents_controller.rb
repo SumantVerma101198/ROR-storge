@@ -203,8 +203,13 @@ module BxBlockContentManagement
     private
 
     def set_document
-      @document = BxBlockContentManagement::Document.find(params[:id])
-    end
+      @document = BxBlockContentManagement::Document.find_by(id: params[:id])
+      
+      unless @document
+        render json: { message: 'Document not found' }, status: :not_found
+        return
+      end
+    end    
 
     def document_params
       params.require(:document).permit(:file, :title, :description, :folder_id, :hidden, tag_list: [])
