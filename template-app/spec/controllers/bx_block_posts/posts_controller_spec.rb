@@ -166,7 +166,7 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
   describe "#create_report_notification" do
     context 'creating report notification when post id is present' do
       it "creates a reports notification" do
-        @post  = BxBlockPosts::Post.create( body: "This is description area", tags: "@tagged45",account_id: @user.id)
+        @post  = BxBlockPosts::Post.create(body: "This is description area", tags: "@tagged45",account_id: @user.id)
 
         post :create_report_notification, params: { token: @token, data: { attributes: { account_id: @user.id, reason: "offensive", post_id: @post.id } } }
         expect(response).to have_http_status(:ok)

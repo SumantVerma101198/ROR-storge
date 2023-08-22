@@ -1,6 +1,6 @@
 ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum' do
 
-  permit_params :name, :description, :topics, :profile_pic, :cover_pic, :post_request,:join_request, :labels_or_tags, :forum_category, :privacy, :body, :mention, :account_id, :location, :community_forum_id, images: [], attachments: [], tags: []
+  permit_params :name, :description, :topics, :profile_pic, :cover_pic, :post_request,:join_request, :labels_or_tags, :forum_category, :privacy, :body, :mention, :account_id, :location, :community_forum_id, images: [], attachments: [], tags: [],  posts_attributes: [:id, :message, :body, :location, :account_id, tags: [], images: []]
 
   index do
     selectable_column
@@ -26,15 +26,14 @@ ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum'
           ppr
         column :tags
           ppr
-        column 'Images' do |group_post|
-          group_post.images.map do |image|
+        column 'Images' do |post|
+          post.images.map do |image|
               image_tag(url_for(image), style: 'max-width: 100px; max-height: 100px;')
           end
         end
           ppr
       end
     end
-
     actions
   end
 
@@ -49,26 +48,16 @@ ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum'
       f.input :labels_or_tags
     end
 
-    # f.inputs "Add New Post" do
-    #   community_forum.posts&.each do |ppr|
-    #     f.input :ppr.message, label: "Message"
-    #     f.input :ppr.body, as: :text, label: "Body"
-    #     f.input :ppr.account_id
-    #     f.input :ppr.location
-    #   end
-    # end
-
-    # f.inputs "Add New Post" do
-    #   community_forum.posts.each do |post|
-    #     f.inputs for: [:posts, post] do |ff|
-    #       ff.input :message, label: "Message"
-    #       ff.input :body, as: :text, label: "Body"
-    #       ff.input :account_id
-    #       ff.input :location
-    #     end
-    #   end
-    # end
-
+    f.inputs "Add New Post" do
+      f.has_many :posts, heading: false, allow_destroy: true do |post_form|
+        post_form.input :body, as: :text, label: "Body"
+        post_form.input :account_id
+        post_form.input :location
+        post_form.input :images, as: :file, input_html: { multiple: true }
+        post_form.input :tags, as: :string, input_html: { multiple: true }
+        post_form.input :community_forum_id, as: :hidden, input_html: { value: f.object.id }
+      end
+    end
     f.actions
   end
 end

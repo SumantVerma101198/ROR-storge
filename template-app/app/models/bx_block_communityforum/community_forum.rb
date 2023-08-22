@@ -22,6 +22,8 @@ module BxBlockCommunityforum
              dependent: :destroy
     has_many :blocked_accounts, source: :account, through: :account_blocks
 
+    # accepts_nested_attributes_for :posts, allow_destroy: true
+    accepts_nested_attributes_for :posts
     enum status: %i[regular suspended deleted]
 
     scope :search_by, -> (search) {
