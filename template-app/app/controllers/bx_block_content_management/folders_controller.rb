@@ -1,9 +1,9 @@
 module BxBlockContentManagement
   class FoldersController < ApplicationController
-    before_action :set_folder, only: %i[show update destroy]
+    before_action :set_folder, only: %i[show update destroy hide unhide]
 
     def index
-      @folders = BxBlockContentManagement::Folder.all
+      @folders = BxBlockContentManagement::Folder.visible
       render json: ::BxBlockContentManagement::FolderSerializer.new(@folders).serializable_hash, status: :ok
     end
 
@@ -33,6 +33,22 @@ module BxBlockContentManagement
       if @folder.present?
         @folder.destroy
         render json: { message: 'Folder deleted successfully' }
+      end
+    end
+
+    def hide
+      if @folder.update(hidden: true)
+        render json: { message: 'Folder hidden successfully', folder: @folder }
+      else
+        render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
+    def unhide
+      if @folder.update(hidden: false)
+        render json: { message: 'Folder unhidden successfully', folder: @folder }
+      else
+        render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
       end
     end
 
