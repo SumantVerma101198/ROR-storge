@@ -29,7 +29,7 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
     context 'with valid params' do
       it 'creates a new document' do
         request.headers.merge!({ token: @token })
-        post :create, params: { document: { title: 'title', description: 'description', folder_id: @folder.id } }
+        post :create, params: { document: { title: 'title', description: 'description', folder_id: @folder.id, tag_list: 'tag1 tag2'} }
         expect(response).to have_http_status(:created)
       end
     end
@@ -147,6 +147,15 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
       request.headers.merge!({ token: @token })
       get :search
       expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+  
+  describe 'GET #recent_tag_searches' do
+    it 'returns recent searched records' do
+      request.headers.merge!({ token: @token })
+      create_list(:search_histories, 5)
+      get :recent_tag_searches
+      expect(response).to have_http_status(:ok)
     end
   end
 

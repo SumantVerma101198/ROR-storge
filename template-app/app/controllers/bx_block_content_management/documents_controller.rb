@@ -18,8 +18,6 @@ module BxBlockContentManagement
 
       if document.save
         render json: BxBlockContentManagement::DocumentSerializer.new(document), status: :created
-      else
-        render json: { errors: document.errors.full_messages }, status: :unprocessable_entity
       end
     end
 
@@ -63,21 +61,6 @@ module BxBlockContentManagement
       render json: { message: 'Document unhidden successfully', document: @document }
     end
 
-    # def sort_newest
-    #   documents = BxBlockContentManagement::Document.visible.order(created_at: :desc)
-    #   render json: ::BxBlockContentManagement::DocumentSerializer.new(documents).serializable_hash, status: :ok
-    # end
-
-    # def sort_oldest
-    #   documents = BxBlockContentManagement::Document.visible.order(created_at: :asc)
-    #   render json: ::BxBlockContentManagement::DocumentSerializer.new(documents).serializable_hash, status: :ok
-    # end
-
-    # def sort_az
-    #   documents = BxBlockContentManagement::Document.visible.order(title: :asc)
-    #   render json: ::BxBlockContentManagement::DocumentSerializer.new(documents).serializable_hash, status: :ok
-    # end
-
     def list_of_folder_and_document
       folders = BxBlockContentManagement::Folder.visible
       documents = BxBlockContentManagement::Document.visible
@@ -88,10 +71,7 @@ module BxBlockContentManagement
       if documents.present?
         documents.each do |document|
           file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000) : nil
-          document_url = if document.file.attached?
-                           Rails.application.routes.url_helpers.rails_blob_path(document.file,
-                                                                                only_path: true)
-                         end
+          document_url = document.file.attached? ? Rails.application.routes.url_helpers.rails_blob_path(document.file, only_path: true) : nil
 
           combined_data << { type: 'document', data: document, file_size: file_size, document_url: document_url }
         end
@@ -129,10 +109,7 @@ module BxBlockContentManagement
 
         matching_tags.each do |document|
           file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000) : nil
-          document_url = if document.file.attached?
-                           Rails.application.routes.url_helpers.rails_blob_path(document.file,
-                                                                                only_path: true)
-                         end
+          document_url = document.file.attached? ? Rails.application.routes.url_helpers.rails_blob_path(document.file, only_path: true) : nil
 
           combined_data << { type: 'document', data: document, file_size: file_size, document_url: document_url }
         end
@@ -143,8 +120,7 @@ module BxBlockContentManagement
         else
           BxBlockContentManagement::SearchHistory.find_or_create_by(search_query: tag_list, searched_at: Time.now)
           sorted_combined_data = combined_data.sort_by { |item| item[:data].created_at }.reverse
-          render json: { message: "Search results for tags '#{tag_list.join(', ')}'", combined_data: sorted_combined_data },
-                 status: :ok
+          render json: { message: "Search results for tags '#{tag_list.join(', ')}'", combined_data: sorted_combined_data },status: :ok
         end
       else
         render json: { message: 'Search query is required.', combined_data: [] }, status: :unprocessable_entity
@@ -152,9 +128,7 @@ module BxBlockContentManagement
     end
 
     def recent_tag_searches
-      recent_search_queries = SearchHistory.order(searched_at: :desc).limit(10).pluck(:search_query).flatten.map do |query|
-        JSON.parse(query)
-      end
+      recent_search_queries = SearchHistory.order(searched_at: :desc).limit(10).pluck(:search_query)
       render json: { message: 'recent searched records', recent_searches: recent_search_queries }.to_json, status: :ok
     end
 
@@ -168,11 +142,7 @@ module BxBlockContentManagement
       if documents.present?
         documents.each do |document|
           file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000) : nil
-          document_url = if document.file.attached?
-                           Rails.application.routes.url_helpers.rails_blob_path(document.file,
-                                                                                only_path: true)
-                         end
-
+          document_url = document.file.attached? ? Rails.application.routes.url_helpers.rails_blob_path(document.file, only_path: true) : nil
           combined_data << { type: 'document', data: document, file_size: file_size, document_url: document_url }
         end
       end
