@@ -55,7 +55,12 @@ module BxBlockContentManagement
     private
 
     def set_folder
-      @folder = BxBlockContentManagement::Folder.find(params[:id])
+      @folder = BxBlockContentManagement::Folder.find_by(id: params[:id])
+
+      unless @folder
+        render json: { message: 'folder not found' }, status: :not_found
+        return
+      end
     end
 
     def folder_params
