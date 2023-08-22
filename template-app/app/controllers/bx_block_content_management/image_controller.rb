@@ -14,7 +14,9 @@ module BxBlockContentManagement
 
       def index
       	@content = Image.all
-      	render json: @content
+      	render json: ImageSerializer.new(@content,
+          meta: {success: true, message: "Image document details."}
+        ).serializable_hash, status: :ok
       end
 
       def destroy
@@ -38,7 +40,9 @@ module BxBlockContentManagement
     def show 
       @content = Image.find_by(id: params[:id])
       if @content.present?
-      	render json: @content
+      	render json: ImageSerializer.new(@content,
+          meta: {success: true, message: "Image document details."}
+        ).serializable_hash, status: :ok
       else render json: {message: "image document not found"}
       end
     end
@@ -49,7 +53,9 @@ module BxBlockContentManagement
       		labels = params[:labels]  
       		labels_array = labels.split(",").map(&:strip) 
       		@images = Image.where("labels @> ARRAY[?]::varchar[]", labels_array) rescue nil
-      		render json: @images
+      		render json: ImageSerializer.new(@images,
+          meta: {success: true, message: "Image document details."}
+        ).serializable_hash, status: :ok
       	else
       		render json: {message: "labels not found"}
       	end
