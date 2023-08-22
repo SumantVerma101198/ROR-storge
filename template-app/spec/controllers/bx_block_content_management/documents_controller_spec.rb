@@ -122,16 +122,22 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
       get :list_of_folder_and_document, params: { sort_by: 'az' }
       expect(response).to have_http_status(:ok)
     end
-  end
 
-  describe 'GET #sort_by_folder' do
-    it 'returns a list of folders and documents sorted by folders first' do
+    it 'returns a sorted list based on title' do
       request.headers.merge!({ token: @token })
-      get :sort_by_folder
+      get :list_of_folder_and_document, params: { sort_by: 'folders' }
       expect(response).to have_http_status(:ok)
-      json_response = JSON.parse(response.body)
     end
   end
+
+  # describe 'GET #sort_by_folder' do
+  #   it 'returns a list of folders and documents sorted by folders first' do
+  #     request.headers.merge!({ token: @token })
+  #     get :sort_by_folder
+  #     expect(response).to have_http_status(:ok)
+  #     json_response = JSON.parse(response.body)
+  #   end
+  # end
 
   describe 'GET #search' do
     it 'returns a list of matching documents for valid tags' do

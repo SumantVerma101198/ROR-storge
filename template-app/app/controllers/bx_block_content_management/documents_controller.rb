@@ -89,6 +89,10 @@ module BxBlockContentManagement
             combined_data.sort_by do |item|
               item[:type] == 'folder' ? item[:data].name.downcase : item[:data].title.downcase
             end
+          when 'folders'
+            combined_data.sort_by do |item|
+              [item[:type] == 'folder' ? 0 : 1, item[:data].created_at]
+            end
           else
             combined_data.sort_by { |item| item[:data].created_at }.reverse
           end
@@ -132,31 +136,6 @@ module BxBlockContentManagement
       render json: { message: 'recent searched records', recent_searches: recent_search_queries }.to_json, status: :ok
     end
 
-    def sort_by_folder
-      folders = BxBlockContentManagement::Folder.visible
-      documents = BxBlockContentManagement::Document.visible
-
-      combined_data = []
-
-      combined_data.concat(folders.map { |folder| { type: 'folder', data: folder } }) if folders.present?
-      if documents.present?
-        documents.each do |document|
-          file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000) : nil
-          document_url = document.file.attached? ? Rails.application.routes.url_helpers.rails_blob_path(document.file, only_path: true) : nil
-          combined_data << { type: 'document', data: document, file_size: file_size, document_url: document_url }
-        end
-      end
-      if combined_data.empty?
-        render json: { message: 'No folders or documents found.', combined_data: [] }, status: :ok
-      else
-        sorted_combined_data = combined_data.sort_by do |item|
-          [item[:type] == 'folder' ? 0 : 1, item[:data].created_at]
-        end
-
-        render json: { message: 'List of folders and documents (sorted by folders)', combined_data: sorted_combined_data },
-               status: :ok
-      end
-    end
 
     def share_document
       document = BxBlockContentManagement::Document.find_by(id: params[:id])
