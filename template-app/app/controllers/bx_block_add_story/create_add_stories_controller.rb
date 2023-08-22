@@ -33,7 +33,7 @@ module BxBlockAddStory
     def update
       particular_story = current_user.create_add_stories.find(params[:id])
       if particular_story.update(create_add_story_params)
-        render json: { message:  'Story succesfully updated' }
+        render json: { message: 'Story succesfully updated' }
       end
     end
 

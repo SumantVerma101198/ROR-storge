@@ -49,6 +49,8 @@ end
     contact = BxBlockContact::Contact.where(account_id: account.id)
     notifications = BxBlockNotifications::Notification.where(account_id: account.id)
     posts = BxBlockPosts::Post.where(account_id: account.id)
+    stories = BxBlockAddStory::AddStory.where(account_id: account.id)
+    reports = BxBlockPosts::Report.where(account_id: account.id)
 
     comment.destroy_all if comment.present?
     push_notifications.destroy_all if push_notifications.present?
@@ -56,6 +58,8 @@ end
     contact.destroy_all if contact.present?
     notifications.destroy_all if notifications.present?
     posts.destroy_all if posts.present?
+    stories.destroy_all if stories.present?
+    reports.destroy_all if reports.present?
     account.delete
   end
 
