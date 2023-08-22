@@ -5,5 +5,7 @@ module BxBlockContentManagement
       has_many :subfolders, class_name: "BxBlockContentManagement::Folder", foreign_key: "parent_folder_id", dependent: :destroy
       has_many :documents, class_name: "BxBlockContentManagement::Document", dependent: :destroy
       validates :name, presence: true
+
+      has_many :images, class_name: "BxBlockContentManagement::Image",foreign_key: "folder_id", dependent: :destroy
     end
   end
