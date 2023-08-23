@@ -69,4 +69,31 @@ RSpec.describe BxBlockContentManagement::FoldersController, type: :controller do
       expect(response).to have_http_status(:success)
     end
   end
+
+  describe 'GET #show' do
+    it 'returns a successful response' do
+      request.headers.merge!({ token: @token })
+      get :show, params: { id: @folder.id }
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe 'PATCH #hide' do
+    it 'hides the document' do
+      request.headers.merge!({ token: @token })
+      patch :hide, params: { id: @folder.id }
+      @folder.reload
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe 'PATCH #unhide' do
+    it 'unhides the document' do
+      request.headers.merge!({ token: @token })
+      @folder.update(hidden: true)
+      patch :unhide, params: { id: @folder.id }
+      @folder.reload
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

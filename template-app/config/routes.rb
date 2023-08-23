@@ -54,12 +54,29 @@ Rails.application.routes.draw do
 
   # -----------------content management------------------
   namespace :bx_block_content_management do
-    resources :folders
+    resources :folders do
+      member do
+        patch 'hide'
+        patch 'unhide'
+      end
+    end
     resources :image 
       get 'search', to: 'image#search'
     resources :documents do
+      collection do
+        get :sort_newest
+        get :sort_oldest
+        get :sort_az
+        get :list_of_folder_and_document
+        get :search
+        get :sort_by_folder
+        get :recent_tag_searches  
+      end
       member do
         put :move
+        put :hide
+        put :unhide
+        post :share_document
       end
     end
   end

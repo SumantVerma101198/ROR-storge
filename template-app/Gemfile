@@ -14,10 +14,13 @@ gem 'puma', '~> 4.1'
 # Use Active Model has_secure_password
 # gem 'bcrypt', '~> 3.1.7'
 gem 'email_verifier'
+gem 'acts-as-taggable-on'
 # Use Active Storage variant
 # gem 'image_processing', '~> 1.2'
 gem 'fcm'
 gem 'dotenv-rails'
+# gem 'active_skin'
+# gem 'arctic_admin'
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin AJAX possible
 
 group :development, :test do
