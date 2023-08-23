@@ -1,10 +1,10 @@
 module BxBlockContentManagement
   class FoldersController < ApplicationController
-    before_action :set_folder, only: %i[update destroy]
+    before_action :set_folder, only: %i[show update destroy hide unhide]
 
     def index
-      @folders = BxBlockContentManagement::Folder.all
-      render json: { message: 'List of folders', folders: @folders }
+      @folders = BxBlockContentManagement::Folder.visible
+      render json: ::BxBlockContentManagement::FolderSerializer.new(@folders).serializable_hash, status: :ok
     end
 
     def create
@@ -24,6 +24,10 @@ module BxBlockContentManagement
         render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
       end
     end
+    
+    def show
+      render json: ::BxBlockContentManagement::FolderSerializer.new(@folder).serializable_hash, status: :ok
+    end
 
     def destroy
       if @folder.present?
@@ -32,10 +36,31 @@ module BxBlockContentManagement
       end
     end
 
+    def hide
+      if @folder.update(hidden: true)
+        render json: { message: 'Folder hidden successfully', folder: @folder }
+      else
+        render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
+    def unhide
+      if @folder.update(hidden: false)
+        render json: { message: 'Folder unhidden successfully', folder: @folder }
+      else
+        render json: { errors: @folder.errors.full_messages }, status: :unprocessable_entity
+      end
+    end
+
     private
 
     def set_folder
-      @folder = BxBlockContentManagement::Folder.find(params[:id])
+      @folder = BxBlockContentManagement::Folder.find_by(id: params[:id])
+
+      unless @folder
+        render json: { message: 'folder not found' }, status: :not_found
+        return
+      end
     end
 
     def folder_params
