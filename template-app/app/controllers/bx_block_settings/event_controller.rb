@@ -9,6 +9,8 @@ module BxBlockSettings
       if invited_account_ids.present?
       	invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
       end
+      labels = params[:labels].split(" ").map(&:strip)
+      @event.labels = labels
       if @event.save
       	@event.accounts << invited_accounts
       	@event.invitations.where(account_id: current_user.id).update_all(status: 1)
@@ -71,7 +73,7 @@ module BxBlockSettings
   private
 
   def event_params
-    params.permit(:name, :category, :privacy, :location, :start_time, :details, :start_date, :link)
+    params.permit(:name, :category, :privacy, :location, :start_time, :details, :start_date, :link, labels: [])
   end
 
   def load_event

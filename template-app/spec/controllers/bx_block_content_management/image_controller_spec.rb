@@ -17,7 +17,7 @@ RSpec.describe BxBlockContentManagement::ImageController, type: :controller do
     
     it 'creates image document' do
       request.headers.merge!({ token: @token })
-      post :create, format: :json, params:{title: "abcde", labels: "image,pic"}
+      post :create, format: :json, params:{title: "abcde", labels: "image pic"}
       expect(response).to have_http_status(:created)
     end
 

@@ -28,5 +28,18 @@ module BxBlockSettings
         )
       end
     end
+
+    validate :validate_labels_count
+    validate :validate_unique_labels
+
+    private
+
+    def validate_labels_count
+      errors.add(:labels, 'cannot exceed 10') if labels.size > 10
+    end
+
+    def validate_unique_labels
+      errors.add(:labels, 'must be unique') if labels.uniq.size != labels.size
+    end
   end
 end
