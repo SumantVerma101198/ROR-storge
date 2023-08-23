@@ -19,8 +19,13 @@ RSpec.describe Admin::CommunityForumsController, type: :controller  do
 
   describe '#index' do
     it 'get all data' do
+      @image = fixture_file_upload('image1.png', 'image/jpeg')
+      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with image')
+      @post.images.attach(@image)
+
       get :index, params: { id: @community_forum.id }
       expect(response).to have_http_status(200)
+      expect(response.body).to include('max-width: 100px; max-height: 100px;')
     end
   end
 
