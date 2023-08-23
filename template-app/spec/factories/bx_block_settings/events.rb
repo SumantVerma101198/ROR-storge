@@ -5,5 +5,6 @@ FactoryBot.define do
   	category {0}
   	start_time {"09:30 AM"}
   	account_id {FactoryBot.create(:account).id}
+  	labels {"image"}
   end
 end

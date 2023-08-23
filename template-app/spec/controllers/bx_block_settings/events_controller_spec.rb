@@ -12,7 +12,7 @@ describe BxBlockSettings::EventController, :type => :controller do
     describe '/bx_block_settings/events' do
     	it 'should able to create a event' do
     		request.headers.merge! ({ token: @token })
-    		post :create, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "09:30 AM", account_id: @account.id}
+    		post :create, format: :json, params: { name: "nice", invited_account_ids: @account.id, start_time: "09:30 AM", account_id: @account.id, labels: "image pic"}
     		expect(response).to have_http_status(:created)
     	end
     end

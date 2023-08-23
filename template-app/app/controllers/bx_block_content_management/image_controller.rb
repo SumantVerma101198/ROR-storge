@@ -3,7 +3,7 @@ module BxBlockContentManagement
 	 before_action :current_user
       def create
       	@content = Image.new(content_image_params)
-      	labels = params[:labels].split(",").map(&:strip)
+      	labels = params[:labels].split(" ").map(&:strip)
         @content.labels = labels
       	if @content.save
       		render json: {message: "created successfully"}, status: :created
