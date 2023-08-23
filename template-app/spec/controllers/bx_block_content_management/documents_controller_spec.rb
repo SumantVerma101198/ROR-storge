@@ -159,9 +159,17 @@ RSpec.describe BxBlockContentManagement::DocumentsController, type: :controller 
   describe 'GET #recent_tag_searches' do
     it 'returns recent searched records' do
       request.headers.merge!({ token: @token })
-      create_list(:search_histories, 5)
+      search_queries = [
+        ['work', 'life'],
+        ['work']
+      ]
+      search_queries.each do |query|
+        BxBlockContentManagement::SearchHistory.create(search_query: query, searched_at: Time.now)
+      end
       get :recent_tag_searches
       expect(response).to have_http_status(:ok)
+      json_response = JSON.parse(response.body)
+      expect(json_response['message']).to eq('recent searched records')
     end
   end
 

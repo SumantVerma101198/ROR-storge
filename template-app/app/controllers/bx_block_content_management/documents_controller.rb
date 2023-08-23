@@ -105,9 +105,13 @@ module BxBlockContentManagement
     end
 
     def recent_tag_searches
-      recent_search_queries = SearchHistory.order(searched_at: :desc).limit(10).pluck(:search_query)
-      render json: { message: 'recent searched records', recent_searches: recent_search_queries }.to_json, status: :ok
+      recent_search_queries = SearchHistory.order(searched_at: :desc).limit(10).pluck(:search_query).map do |query|
+        JSON.parse(query)
+      end
+    
+      render json: { message: 'recent searched records', recent_searches: recent_search_queries }, status: :ok
     end
+    
 
 
     def share_document
