@@ -7,5 +7,6 @@ module BxBlockContentManagement
       validates :name, presence: true
       scope :visible, -> { where(hidden: false) }
       has_many :images, class_name: "BxBlockContentManagement::Image",foreign_key: "folder_id", dependent: :destroy
+      has_many :audios, class_name: "BxBlockContentManagement::Audio",foreign_key: "folder_id", dependent: :destroy
     end
   end

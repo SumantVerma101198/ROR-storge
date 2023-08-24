@@ -8,7 +8,7 @@ module BxBlockContentManagement
       	if @content.save
       		render json: {message: "created successfully"}, status: :created
       	else
-      		render json: {message: "failed!!"}, status: :unprocessable_entity
+      		render json: {errors: format_activerecord_errors(@content.errors)},status: :unprocessable_entity
       	end
       end
 
