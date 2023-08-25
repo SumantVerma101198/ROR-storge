@@ -7,6 +7,7 @@ module BxBlockContentManagement
     attribute :hidden, :boolean, default: false
     scope :visible, -> { where(hidden: false) }
     acts_as_taggable_on :tags
-
+    has_many :shares, class_name: 'BxBlockContentManagement::Share'
+    has_many :shared_to_accounts, through: :shares, source: :account, class_name: "AccountBlock::Account"
   end
 end

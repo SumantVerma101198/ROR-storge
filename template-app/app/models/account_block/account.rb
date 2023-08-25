@@ -22,6 +22,8 @@ module AccountBlock
     has_many :notifications, class_name: 'BxBlockNotifications::Notification'
     has_many :pending_friend_requests, -> { where(status: 'pending') }, class_name: 'BxBlockFriendRequest::FriendRequest', foreign_key: 'receiver_id'
     has_many :shares, class_name: "BxBlockContentManagement::Share", foreign_key: "shared_to"
+    has_many :shared_videos, through: :shares, source: :video, class_name: "BxBlockContentManagement::Video"
+    has_many :shared_documents, through: :shares,source: :document, class_name: "BxBlockContentManagement::Document"
 
     has_secure_password
     before_validation :parse_full_phone_number
