@@ -9,7 +9,7 @@ module BxBlockAddStory
       if all_stories.present?
         render json: BxBlockAddStory::CreateAddStorySerializer.new(all_stories).serializable_hash, status: :ok
       else
-        render json: {message: "No stories are present"}
+        render json: { message: "No stories are present" }
       end
     end
 
