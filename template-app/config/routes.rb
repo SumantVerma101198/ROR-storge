@@ -61,7 +61,9 @@ Rails.application.routes.draw do
       end
     end
     resources :image 
-      get 'search', to: 'image#search'
+      get 'image_search', to: 'image#search'
+    resources :audio 
+      get 'audio_search', to: 'audio#search'
     resources :documents do
       collection do
         get :sort_newest

@@ -47,6 +47,26 @@ module BxBlockContentManagement
       end
     end
 
+    def update
+      @content = Image.find_by(id: params[:id])
+      unless @content.present?
+        return render json: {
+          errors: [
+            { message: "Image content does not exist." }]}, status: :unprocessable_entity
+          end
+        if params[:labels].present?
+          labels = params[:labels].split(" ").map(&:strip)
+          @content.labels = labels
+        end
+
+        if @content.update(content_image_params)
+          render json: ImageSerializer.new(@content,
+            meta: {success: true, message: "Audio content updated."}).serializable_hash, status: :ok
+      else
+        render json: { errors: format_activerecord_errors(@content.errors)}, status: :unprocessable_entity
+           end
+       end
+
 
       def search
       	if params[:labels].present?
