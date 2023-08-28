@@ -4,11 +4,12 @@ module BxBlockAddStory
     before_action :validate_json_web_token
 
     def index
-      all_stories = current_user.create_add_stories.all
+      friend_ids = current_user.friendships.pluck(:friend_id)
+      all_stories = CreateAddStory.where(account_id: [current_user.id, *friend_ids])
       if all_stories.present?
         render json: BxBlockAddStory::CreateAddStorySerializer.new(all_stories).serializable_hash, status: :ok
       else
-        render json: { message: "Stories are empty" }
+        render json: { message: "No stories are present" }
       end
     end
 
