@@ -33,6 +33,12 @@ RSpec.describe BxBlockContentManagement::ImageController, type: :controller do
       expect(response).to have_http_status(:success)
     end
 
+    it 'updates image document' do
+      request.headers.merge!({ token: @token })
+      patch :update, format: :json, params:{title: "abcde", labels: "audio pic", id: @image.id}
+      expect(response).to have_http_status(:ok)
+    end
+
     it 'does not shows the image' do
       request.headers.merge!({ token: @token })
       get :show, format: :json, params:{id: 0}
