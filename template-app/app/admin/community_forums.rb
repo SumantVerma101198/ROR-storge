@@ -6,15 +6,14 @@ ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum'
     selectable_column
     column :id
     column :name
-    column :description
     column :account_id
-    column :post_request
     column :join_request
     column :status
-    column :labels_or_tags
+    column :privacy
     column :created_at
+    column :updated_at
 
-    column 'Posts Data' do |community_forum|
+    column 'Posts Body' do |community_forum|
       table_for community_forum.posts.each do |ppr|
         column :body
           ppr
@@ -41,11 +40,9 @@ ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum'
     f.inputs "Create Community Forum" do
       f.input :name
       f.input :account_id
-      f.input :description
-      f.input :post_request
       f.input :status
       f.input :join_request
-      f.input :labels_or_tags
+      f.input :privacy
     end
 
     f.inputs "Add New Post" do
@@ -60,4 +57,42 @@ ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum'
     end
     f.actions
   end
+
+  show do
+    attributes_table do
+      row :id
+      row :name
+      row :account_id
+      row :join_request
+      row :status
+      row :privacy
+      row :created_at
+      row :updated_at
+    end
+
+    panel "Posts" do
+      table_for community_forum.posts do
+        column :id
+        column :body
+        column :account_id
+        column :location
+        column :attachments
+        column :tags
+        column 'Images' do |post|
+          post.images.map do |image|
+            image_tag(url_for(image), style: 'max-width: 100px; max-height: 100px;')
+          end.join('').html_safe
+        end
+      end
+    end
+  end
+
+  filter :id
+  filter :name
+  filter :account_id
+  filter :join_request
+  filter :privacy
+  filter :status
+  filter :created_at
+  filter :updated_at
 end
