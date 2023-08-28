@@ -1,6 +1,6 @@
 module BxBlockAddStory
   class CreateAddStorySerializer < BuilderBase::BaseSerializer
-    attributes :id, :tags, :location
+    attributes :id, :tags, :location, :account_id
 
     attribute :image do |object, params|
       host = params[:host] || ''
