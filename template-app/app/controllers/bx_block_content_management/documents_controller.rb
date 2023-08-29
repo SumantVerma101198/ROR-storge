@@ -85,7 +85,7 @@ module BxBlockContentManagement
         combined_data = []
 
         matching_tags.each do |document|
-          file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000) : nil
+          file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000000) : nil
           document_url = document.file.attached? ? Rails.application.routes.url_helpers.rails_blob_path(document.file, only_path: true) : nil
 
           combined_data << { type: 'document', data: document, file_size: file_size, document_url: document_url }
@@ -134,7 +134,7 @@ module BxBlockContentManagement
       combined_data.concat(folders.map { |folder| { type: 'folder', data: folder } }) if folders.present?
     if documents.present?
       documents.each do |document|
-        file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000) : nil
+        file_size = document.file.attached? ? (document.file.blob.byte_size.to_f / 1000000) : nil
         document_url = document.file.attached? ? Rails.application.routes.url_helpers.rails_blob_path(document.file, only_path: true) : nil
     
         combined_data << { type: 'document', data: document, file_size: file_size, document_url: document_url }

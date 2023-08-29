@@ -43,4 +43,15 @@ RSpec.describe Admin::CommunityForumsController, type: :controller  do
       expect(response).to have_http_status(200)
     end
   end
+
+  describe 'GET #show' do
+    it 'shows the community forum with posts' do
+      @image = fixture_file_upload('image1.png', 'image/jpeg')
+      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with image')
+      @post.images.attach(@image)
+      get :show, params: { id: @community_forum.id }
+      expect(response).to have_http_status(200)
+      expect(response.body).to include('max-width: 100px; max-height: 100px;')
+    end
+  end
 end
