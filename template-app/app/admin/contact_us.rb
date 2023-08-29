@@ -1,4 +1,4 @@
-ActiveAdmin.register BxBlockContact::Contact, as: 'contact' do
+ActiveAdmin.register BxBlockContact::Contact, as: 'contact_us' do
   actions :index, :show, :destroy
   permit_params  :account_id, :full_name, :email, :contact_number, :subject, :details
 
