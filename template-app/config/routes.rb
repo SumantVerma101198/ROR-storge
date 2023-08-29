@@ -79,6 +79,17 @@ Rails.application.routes.draw do
         post :share_document
       end
     end
+    get 'list_of_folder_and_video', to: 'videos#list_of_folder_and_video'
+    resources :videos do 
+      collection do
+        get :search
+        get :recent_tag_searches 
+      end
+      member do 
+        put :move
+        post :share_video
+      end
+    end
   end
 
   namespace :bx_block_forgot_password do
