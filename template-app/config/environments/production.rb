@@ -98,4 +98,11 @@ Rails.application.configure do
   # config.active_record.database_selector = { delay: 2.seconds }
   # config.active_record.database_resolver = ActiveRecord::Middleware::DatabaseSelector::Resolver
   # config.active_record.database_resolver_context = ActiveRecord::Middleware::DatabaseSelector::Resolver::Session
+
+  Rails.application.routes.default_url_options[:host] = ENV["HOST_URL"]
+
+
+  Rails.application.routes.default_url_options[:host] = 'https://storge-321527-ruby.b321527.dev.eastus.az.svc.builder.cafe'
+
+  config.action_mailer.default_url_options={:host => 'https://storge-321527-ruby.b321527.dev.eastus.az.svc.builder.cafe'}
 end
