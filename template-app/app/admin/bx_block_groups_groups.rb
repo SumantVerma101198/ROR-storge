@@ -53,10 +53,10 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
 
   filter :name
   filter :group_invitations, as: :select,
-  collection: proc { BxBlockGroups::Invitation.all.order('id ASC').map { |i| [i.account.first_name, i.id] } }
+  collection: proc { BxBlockGroups::Invitation.all.order('id ASC').map { |i| [[i.account.first_name ,i.account.last_name].join(' '), i.id] } }
 
   filter :accounts, as: :select,
-      collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [a.first_name, a.id] } }
+      collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [[a.first_name,a.last_name].join(' '), a.id] } }
   filter :created_at
   filter :updated_at
 end
