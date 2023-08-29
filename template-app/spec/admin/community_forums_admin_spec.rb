@@ -54,4 +54,15 @@ RSpec.describe Admin::CommunityForumsController, type: :controller  do
       expect(response.body).to include('max-width: 100px; max-height: 100px;')
     end
   end
+
+  describe '#destroy' do
+    it 'deletes a community forum and associated posts' do
+      @image = fixture_file_upload('image1.png', 'image/jpeg')
+      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with image')
+      @post.images.attach(@image)
+      delete :destroy, params: { id: @community_forum.id }
+      expect(response).to have_http_status(302)
+      expect(flash[:notice]).to eq('Community Forum was successfully deleted.')
+    end
+  end
 end

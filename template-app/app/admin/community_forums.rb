@@ -87,6 +87,15 @@ ActiveAdmin.register BxBlockCommunityforum::CommunityForum, as: 'CommunityForum'
     end
   end
 
+  controller do
+    def destroy
+      community_forum = BxBlockCommunityforum::CommunityForum.find(params[:id])
+      community_forum.posts.destroy_all
+      community_forum.destroy
+      redirect_to admin_community_forums_path, notice: 'Community Forum was successfully deleted.'
+    end
+  end
+
   filter :id
   filter :name
   filter :account_id
