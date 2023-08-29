@@ -15,7 +15,7 @@ RSpec.describe BxBlockContentManagement::AudioController, type: :controller do
       expect(response).to have_http_status(:success)
     end
     
-    it 'creates audio document' do
+    it 'creates an audio document' do
       request.headers.merge!({ token: @token })
       post :create, format: :json, params:{title: "abcde", labels: "audio pic"}
       expect(response).to have_http_status(:created)
