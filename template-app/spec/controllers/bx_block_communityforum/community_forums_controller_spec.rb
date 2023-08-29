@@ -53,7 +53,6 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
           token: @token,
           data: {
             attributes: {
-              name: Faker::Name.name,
               account_id: user2.id,
               profile_pic: valid_image,
               cover_pic: valid_image
