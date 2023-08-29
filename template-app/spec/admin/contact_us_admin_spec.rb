@@ -1,7 +1,7 @@
 require 'rails_helper'
 require 'spec_helper'
 
-RSpec.describe Admin::ContactsController, type: :controller do
+RSpec.describe Admin::ContactUsController, type: :controller do
   render_views
   before(:each) do
     @admin = AdminUser.create(email:"admin@example.com", password: "123456")
