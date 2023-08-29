@@ -1,4 +1,5 @@
 FactoryBot.define do
-  factory :bx_block_landingpage_landingpage_image, class: 'BxBlockLandingpage::LandingpageImage' do
+  factory :landingpage_images, class: 'BxBlockLandingpage::LandingpageImage' do
+    image { Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/image1.png'), 'image/png') }
   end
 end
