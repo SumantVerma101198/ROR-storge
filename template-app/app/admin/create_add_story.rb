@@ -1,4 +1,4 @@
-ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'create add story' do
+ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add story' do
 
   permit_params :account_id, :location, :image, tags: []
 
