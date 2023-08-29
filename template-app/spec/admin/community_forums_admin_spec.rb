@@ -17,10 +17,13 @@ RSpec.describe Admin::CommunityForumsController, type: :controller  do
 
   let(:user2) { FactoryBot.create(:account) }
 
+  let(:image_jpeg) { 'image/jpeg' }
+  let(:image_png) {'image1.png' }
+
   describe '#index' do
     it 'get all data' do
-      @image = fixture_file_upload('image1.png', 'image/jpeg')
-      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with image')
+      @image = fixture_file_upload(image_png, image_jpeg)
+      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with attachments')
       @post.images.attach(@image)
 
       get :index, params: { id: @community_forum.id }
@@ -46,8 +49,8 @@ RSpec.describe Admin::CommunityForumsController, type: :controller  do
 
   describe 'GET #show' do
     it 'shows the community forum with posts' do
-      @image = fixture_file_upload('image1.png', 'image/jpeg')
-      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with image')
+      @image = fixture_file_upload(image_png, image_jpeg)
+      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with particular attachment')
       @post.images.attach(@image)
       get :show, params: { id: @community_forum.id }
       expect(response).to have_http_status(200)
@@ -57,8 +60,8 @@ RSpec.describe Admin::CommunityForumsController, type: :controller  do
 
   describe '#destroy' do
     it 'deletes a community forum and associated posts' do
-      @image = fixture_file_upload('image1.png', 'image/jpeg')
-      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post with image')
+      @image = fixture_file_upload(image_png, image_jpeg)
+      @post = @community_forum.posts.create(account_id: @user.id, body: 'Post getting deleted having attachments')
       @post.images.attach(@image)
       delete :destroy, params: { id: @community_forum.id }
       expect(response).to have_http_status(302)
