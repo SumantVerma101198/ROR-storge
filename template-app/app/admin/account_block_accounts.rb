@@ -31,11 +31,23 @@ ActiveAdmin.register AccountBlock::Account, as: 'Users' do
   group = BxBlockGroups::Invitation.where(account_id: account.id)
   notifications = BxBlockNotifications::Notification.where(account_id: account.id)
   posts = BxBlockPosts::Post.where(account_id: account.id)
+  stories = BxBlockAddStory::CreateAddStory.where(account_id: account.id)
+  reports = BxBlockPosts::Report.where(account_id: account.id)
+  contact = BxBlockContact::Contact.where(account_id: account.id)
+  community = BxBlockCommunityforum::CommunityForum.where(account_id: account.id)
+  group_post = BxBlockGroups::GroupPost.where(account_id: account.id)
+
   comment.destroy_all if comment.present? 
   push_notifications.destroy_all if push_notifications.present?
   group.destroy_all if group.present?
   notifications.destroy_all if notifications.present?
   posts.destroy_all if posts.present?
+  stories.destroy_all if stories.present?
+  reports.destroy_all if reports.present?
+  contact.destroy_all if contact.present?
+  community.destroy_all if community.present?
+  group_post.destroy_all if group_post.present?
+
   account.delete
   redirect_to admin_users_path, notice: "Account deleted successfully."
 end
@@ -49,8 +61,10 @@ end
     contact = BxBlockContact::Contact.where(account_id: account.id)
     notifications = BxBlockNotifications::Notification.where(account_id: account.id)
     posts = BxBlockPosts::Post.where(account_id: account.id)
-    stories = BxBlockAddStory::AddStory.where(account_id: account.id)
+    stories = BxBlockAddStory::CreateAddStory.where(account_id: account.id)
     reports = BxBlockPosts::Report.where(account_id: account.id)
+    community = BxBlockCommunityforum::CommunityForum.where(account_id: account.id)
+    group_post = BxBlockGroups::GroupPost.where(account_id: account.id)
 
     comment.destroy_all if comment.present?
     push_notifications.destroy_all if push_notifications.present?
@@ -60,6 +74,8 @@ end
     posts.destroy_all if posts.present?
     stories.destroy_all if stories.present?
     reports.destroy_all if reports.present?
+    community.destroy_all if community.present?
+    group_post.destroy_all if group_post.present?
     account.delete
   end
 
