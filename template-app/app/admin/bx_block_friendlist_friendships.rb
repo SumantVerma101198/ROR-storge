@@ -5,11 +5,11 @@ ActiveAdmin.register BxBlockFriendlist::Friendship, as: 'Friendship' do
   index do
     selectable_column
     id_column
-    column :account_id do |friendship|
-      friendship.account.first_name if friendship.account
+    column "Account's Name" do |friendship|
+      friendship&.account&.first_name if friendship&.account
     end
-    column :friend_id do |friendship|
-      friendship.friend.first_name if friendship.friend
+    column "Friend's Name" do |friendship|
+      friendship&.friend&.first_name if friendship&.friend
     end
     column :status
     column :created_at
@@ -28,7 +28,7 @@ ActiveAdmin.register BxBlockFriendlist::Friendship, as: 'Friendship' do
       row :id
       row :account_id
       row "Account's Name" do |friendship|
-        friendship.account.first_name if friendship.account
+        friendship&.account&.first_name if friendship.account
       end
     end
 
@@ -38,7 +38,7 @@ ActiveAdmin.register BxBlockFriendlist::Friendship, as: 'Friendship' do
           link_to friendship.friend_id, admin_friendship_path(friendship)
         end
         column "Friend's Name" do |friendship|
-          friendship.friend.first_name
+          friendship&.friend&.first_name
         end
         column :status
         column :created_at
