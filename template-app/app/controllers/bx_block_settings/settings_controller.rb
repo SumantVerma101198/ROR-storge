@@ -57,7 +57,9 @@ module BxBlockSettings
       notifications = BxBlockNotifications::Notification.where(account_id: current_user.id)
       posts = BxBlockPosts::Post.where(account_id: current_user.id)
       reports = BxBlockPosts::Report.where(account_id: current_user.id)
-      stories = BxBlockAddStory::AddStory.where(account_id: current_user.id)
+      stories = BxBlockAddStory::CreateAddStory.where(account_id: current_user.id)
+      community = BxBlockCommunityforum::CommunityForum.where(account_id: current_user.id)
+      group_post = BxBlockGroups::GroupPost.where(account_id: current_user.id)
 
       comment.destroy_all if comment.present?
       push_notifications.destroy_all if push_notifications.present?
@@ -67,6 +69,8 @@ module BxBlockSettings
       posts.destroy_all if posts.present?
       reports.destroy_all if reports.present?
       stories.destroy_all if stories.present?
+      community.destroy_all if stories.present?
+      group_post.destroy_all if stories.present?
     end
 
     private
