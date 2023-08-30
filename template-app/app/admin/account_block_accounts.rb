@@ -18,7 +18,9 @@ ActiveAdmin.register AccountBlock::Account, as: 'Users' do
     actions
   end
 
-  filter :full_name
+  filter :first_name
+  filter :last_name
+  filter :user_name
   filter :email
   filter :full_phone_number
   filter :activated
