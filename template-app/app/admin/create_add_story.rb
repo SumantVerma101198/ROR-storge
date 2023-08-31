@@ -1,4 +1,4 @@
-ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add story' do
+ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add_story' do
 
   permit_params :account_id, :location, :image, tags: []
 
@@ -20,14 +20,6 @@ ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add story' do
       end
     end
 
-    column 'Video' do |obj|
-      if obj.image.attached?
-        images_html = video_tag(url_for(obj.image),controls: true, style: 'max-width: 200px;')
-        images_html
-      else
-        'No Videos available'
-      end
-    end
     column :created_at
   end
 
@@ -59,15 +51,14 @@ ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add story' do
         end
       end
 
-      row :Videos do |obj|
-        if obj.image.attached?
-          images_html = video_tag(url_for(obj.image),controls: true, style: 'max-width: 200px;')
-          images_html
-        else
-          'No video available'
-        end
-      end
       row :created_at
     end
   end
+
+  filter :id
+  filter :account_id
+  filter :location
+  filter :tags
+  filter :created_at
+  filter :updated_at
 end
