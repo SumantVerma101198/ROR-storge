@@ -20,14 +20,6 @@ ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add_story' do
       end
     end
 
-    column 'Video' do |obj|
-      if obj.image.attached?
-        images_html = video_tag(url_for(obj.image),controls: true, style: 'max-width: 200px;')
-        images_html
-      else
-        'No Videos available'
-      end
-    end
     column :created_at
   end
 
@@ -59,14 +51,6 @@ ActiveAdmin.register BxBlockAddStory::CreateAddStory, as: 'add_story' do
         end
       end
 
-      row :Videos do |obj|
-        if obj.image.attached?
-          images_html = video_tag(url_for(obj.image),controls: true, style: 'max-width: 200px;')
-          images_html
-        else
-          'No video available'
-        end
-      end
       row :created_at
     end
   end
