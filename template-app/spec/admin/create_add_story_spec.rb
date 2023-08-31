@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Admin::AddstoriesController, type: :controller do
+RSpec.describe Admin::AddStoriesController, type: :controller do
   render_views
   before(:each) do
     @admin = AdminUser.create(email: 'admin@example.com', password: 'password')
