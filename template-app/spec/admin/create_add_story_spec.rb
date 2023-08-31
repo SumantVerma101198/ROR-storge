@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Admin::AddstoriesController, type: :controller do
+RSpec.describe Admin::AddStoriesController, type: :controller do
   render_views
   before(:each) do
     @admin = AdminUser.create(email: 'admin@example.com', password: 'password')
@@ -12,7 +12,7 @@ RSpec.describe Admin::AddstoriesController, type: :controller do
 
   describe '#index' do
     it 'displays all data of create add stories' do
-      @image = fixture_file_upload('image1.png', 'image/jpeg')
+      @image = fixture_file_upload('image1.png','image/jpeg')
       @create_add_story.image.attach(@image)
 
       get :index, params: { id: @create_add_story.id }
