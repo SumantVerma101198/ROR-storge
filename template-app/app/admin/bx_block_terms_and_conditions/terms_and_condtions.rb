@@ -25,4 +25,6 @@ ActiveAdmin.register BxBlockTermsAndConditions::TermsAndCondition, as: 'Terms An
 
     f.actions
   end
+  filter :account_id
+  filter :description
 end
