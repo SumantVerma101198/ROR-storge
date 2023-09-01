@@ -59,4 +59,12 @@ RSpec.describe Admin::PostsController, type: :controller  do
       expect(response).to have_http_status(200)
     end
   end
+
+  describe '#destroy' do
+    it 'deletes a community forum and associated posts' do
+      delete :destroy, params: { id: @post.id }
+      expect(response).to have_http_status(302)
+      expect(flash[:notice]).to eq('post deleted  successfully .')
+    end
+  end
 end
