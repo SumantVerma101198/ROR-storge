@@ -6,7 +6,7 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
     attributes_table do
       row :id
       row :name
-      row 'Accounts' do |group|
+      row 'Group members' do |group|
         invited_accounts = group.accounts.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct
         invited_accounts.map { |account| "#{account.first_name} #{account.last_name}" }.join(', ')
       end          
@@ -50,6 +50,12 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
         'No image available'
       end
     end
+    
+    column 'group_admin' do |group|
+      admin_account = group.accounts.joins(:group_invitations).find_by('group_invitations.status = ? AND group_invitations.is_admin = ?', 1, true)
+      "#{admin_account&.first_name} #{admin_account&.last_name}" if admin_account
+    end
+     
     column :created_at
     column :updated_at
     actions
@@ -60,9 +66,7 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
   collection: proc { BxBlockGroups::Invitation.all.order('id ASC').map { |i| [[i.account.first_name ,i.account.last_name].join(' '), i.id] } }
 
   filter :accounts, as: :select,
-      collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [[a.first_name,a.last_name].join(' '), a.id] } }
-                    collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [a.first_name, a.id] } }
-    
+      collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [[a.first_name,a.last_name].join(' '), a.id] } }    
 
   filter :created_at
   filter :updated_at
