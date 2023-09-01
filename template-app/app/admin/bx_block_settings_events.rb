@@ -51,5 +51,15 @@ ActiveAdmin.register BxBlockSettings::Event,  as: 'events' do
     end
     f.actions
   end
-  
+
+  filter :name
+  filter :invitations, as: :select,
+  collection: proc { BxBlockSettings::Invitation.all.order('id ASC').map { |i| [[i.account.user_name].join(' '), i.id] } }
+  filter :category
+  filter :start_date
+  filter :start_time
+  filter :privacy
+  filter :labels
+  filter :created_at
+  filter :updated_at
 end
