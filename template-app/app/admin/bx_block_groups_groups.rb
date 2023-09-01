@@ -61,6 +61,9 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
 
   filter :accounts, as: :select,
       collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [[a.first_name,a.last_name].join(' '), a.id] } }
+                    collection: proc { AccountBlock::Account.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct.order('first_name ASC').map { |a| [a.first_name, a.id] } }
+    
+
   filter :created_at
   filter :updated_at
 end
