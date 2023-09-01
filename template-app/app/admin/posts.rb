@@ -24,18 +24,8 @@ ActiveAdmin.register BxBlockPosts::Post, as: 'Post' do
       end
     end
 
-    column 'Videos' do |obj|
-      if obj.images.attached?
-        images_html = obj.images.map do |image|
-        video_tag(url_for(image),alt: "No video available", controls: true, style: 'max-width: 200px;')
-        end.join.html_safe
-        images_html
-      else
-        'No videos available'
-      end
-    end
-
     column :created_at
+    actions defaults: true
   end
 
   form do |f|
@@ -71,17 +61,24 @@ ActiveAdmin.register BxBlockPosts::Post, as: 'Post' do
           'No images available'
         end
       end
-      row :videos do |obj|
-        if obj.images.attached?
-          images_html = obj.images.map do |image|
-            video_tag(url_for(image), controls: true, style: 'max-width: 200px;')
-        end.join.html_safe
-          images_html
-        else
-          'No videos available'
-        end
-      end
       row :created_at
     end
   end
+
+  controller do
+    def destroy
+      post = BxBlockPosts::Post.find(params[:id])
+      post.community_forums.destroy_all
+      post.destroy
+      redirect_to admin_posts_path, notice: 'post deleted  successfully .'
+    end
+  end
+
+  filter :id
+  filter :account_id
+  filter :location
+  filter :original_post_id
+  filter :comments
+  filter :created_at
+  filter :updated_at
 end

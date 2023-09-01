@@ -23,6 +23,9 @@ module BxBlockPosts
     has_many :comments, class_name: 'BxBlockComments::Comment', foreign_key: 'commentable_id', dependent: :destroy
     has_many :reports, class_name: 'BxBlockPosts::Report', dependent: :destroy
 
+    has_many :community_forum_posts, class_name: 'BxBlockCommunityforum::CommunityForumPost', dependent: :destroy
+    has_many :community_forums, through: :community_forum_posts, class_name: 'BxBlockCommunityforum::CommunityForum', dependent: :destroy
+
 
     validates_presence_of :body
     validates :media, blob: {
