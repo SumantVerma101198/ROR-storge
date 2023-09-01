@@ -40,8 +40,8 @@ ActiveAdmin.register BxBlockComments::Comment, as: 'comments' do
 
   filter :comment
   filter :commentable_type
+  filter :commentable_id
   filter :created_at
   filter :updated_at
-  filter :commentable_id
   
 end
