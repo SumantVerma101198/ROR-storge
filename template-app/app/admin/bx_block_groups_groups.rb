@@ -6,6 +6,10 @@ ActiveAdmin.register BxBlockGroups::Group, as: 'Group' do
     attributes_table do
       row :id
       row :name
+      row 'Accounts' do |group|
+        invited_accounts = group.accounts.joins(:group_invitations).where('group_invitations.status = ?', 1).distinct
+        invited_accounts.map { |account| "#{account.first_name} #{account.last_name}" }.join(', ')
+      end          
       row :created_at
       row :updated_at
       row 'Image' do |group|
