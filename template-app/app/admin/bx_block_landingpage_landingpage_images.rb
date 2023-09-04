@@ -50,7 +50,7 @@ ActiveAdmin.register BxBlockLandingpage::LandingpageImage, as: "landingpage_imag
 
     f.actions
   end
-  
+  filter :id_in, label: 'Image ID', as: :select, collection: proc { BxBlockLandingpage::LandingpageImage.pluck(:id) }  
   filter :created_at
   filter :updated_at
 end
