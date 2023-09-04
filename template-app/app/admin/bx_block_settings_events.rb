@@ -51,5 +51,13 @@ ActiveAdmin.register BxBlockSettings::Event,  as: 'events' do
     end
     f.actions
   end
-  
+
+  filter :name
+  filter :category
+  filter :start_date
+  filter :start_time
+  filter :privacy
+  filter :labels
+  filter :created_at
+  filter :updated_at
 end

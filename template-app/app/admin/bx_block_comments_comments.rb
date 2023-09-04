@@ -37,5 +37,11 @@ ActiveAdmin.register BxBlockComments::Comment, as: 'comments' do
     end
     f.actions
   end
+
+  filter :comment
+  filter :commentable_type
+  filter :commentable_id
+  filter :created_at
+  filter :updated_at
   
 end
