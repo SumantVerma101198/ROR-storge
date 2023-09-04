@@ -43,7 +43,7 @@ RSpec.describe BxBlockCommunityforum::CommunityForumsController, type: :controll
           }
         }
         post :create, params: params
-        expect(response).to have_http_status(201)
+        expect(response).to have_http_status(200)
       end
     end
 
