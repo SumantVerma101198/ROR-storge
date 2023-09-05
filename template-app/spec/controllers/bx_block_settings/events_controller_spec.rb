@@ -46,6 +46,12 @@ describe BxBlockSettings::EventController, :type => :controller do
     		expect(response).to have_http_status(:unprocessable_entity)
     	end
 
+        it 'should not to be able search accounts' do
+            request.headers.merge! ({ token: @token })
+            get :search_accounts, format: :json
+            expect(response).to have_http_status(:ok)
+        end
+
     	it 'should able to show a event' do
     		request.headers.merge! ({ token: @token })
     		event = FactoryBot.create(:event)
