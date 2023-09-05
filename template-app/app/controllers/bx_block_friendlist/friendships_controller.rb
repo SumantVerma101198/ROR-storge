@@ -98,6 +98,28 @@ module BxBlockFriendlist
       end
     end
 
+
+    def friend_profile
+      friend_id = params[:id]
+      friend_record = AccountBlock::Account.find_by(id: friend_id)
+      friendship = BxBlockFriendlist::Friendship.find_by(account_id: current_user.id, friend_id: friend_id)
+
+      if friend_record.present? && friendship.present?
+        current_user_friends = current_user.friends
+        mutual_friends = current_user_friends & friend_record.friends
+        mutual_friends_count = mutual_friends.count
+
+        render json: {
+          friends_profile: friend_record,
+          mutual_friends: mutual_friends,
+          mutual_friends_count: mutual_friends_count,
+          since: friendship.created_at
+        }
+      else
+        render json: { message: 'Friend or friendship record not found' }, status: :not_found
+      end
+    end
+
     private
 
     def total_invite_count
