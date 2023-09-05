@@ -74,4 +74,30 @@ RSpec.describe BxBlockFriendlist::FriendshipsController, type: :controller do
       expect(JSON.parse(response.body)['errors']).to eq([{ 'message' => 'Not following this user.' }])
     end
   end
+
+  describe 'GET #friend_profile' do
+    it 'returns friend profile and mutual friends' do
+      request.headers.merge!({ token: @token })
+      friendship = create(:friendships, account_id: @account.id, friend_id: @account2.id)
+      mutual_friend = FactoryBot.create(:accounts)
+      @account.friends << mutual_friend
+      @account2.friends << mutual_friend
+      get :friend_profile, params: { id: @account2.id }
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'returns not found for a non-existent friend' do
+      request.headers.merge!({ token: @token })
+      get :friend_profile, params: { id: 999 }
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'returns not found for a friend without a friendship record' do
+      request.headers.merge!({ token: @token })
+      FactoryBot.create(:accounts) 
+      get :friend_profile, params: { id: @account.id }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
 end

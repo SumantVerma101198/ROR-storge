@@ -4,20 +4,37 @@ module BxBlockFriendlist
     before_action :current_user
     before_action :set_friend_request, except: %i[index create]
     before_action :load_account
-
     def index
       @incoming_requests = FriendRequest.where(receiver: current_user)
-      @outgoing_requests = FriendRequest.where(sender: current_user)
-      sender_id = @outgoing_requests.pluck(:sender_id).compact.first
-      friend_record = AccountBlock::Account.find_by(id: sender_id) if sender_id
-      mutual_friends = current_user.friends & friend_record.friends if friend_record
+      incoming_sender_ids = @incoming_requests.pluck(:sender_id)
+      friend_records = AccountBlock::Account.where(id: incoming_sender_ids)
+      mutual_friends = []
+      if friend_records.any?
+        friend_records.each do |friend_record|
+          mutual_friends_data = {
+            sender_id: friend_record.id,
+            mutual_friends: current_user.friends & friend_record.friends
+          }
+          mutual_friends << mutual_friends_data
+        end
+      end
+    
+      total_invite_count = @incoming_requests.count
+        response_data = @incoming_requests.map do |request|
+        mutual_friends_data = mutual_friends.find { |f| f[:sender_id] == request.sender_id }
+        mutual_friends_list = mutual_friends_data&.dig(:mutual_friends) || []
+        {
+          request: request,
+          mutual_friends: mutual_friends_list,
+          mutual_friends_count: mutual_friends_list.count
+        }
+      end
       render json: {
-        incoming_requests: @incoming_requests,
-        outgoing_requests: @outgoing_requests,
-        mutual_friends: mutual_friends
+        incoming_requests: response_data,
+        total_invite_count: total_invite_count
       }
     end
-
+    
     def create
       return if @current_account.nil?
 
@@ -97,6 +114,7 @@ module BxBlockFriendlist
             friend = BxBlockFriendlist::Friendship.create(account_id: @request.sender_id, friend_id: @request.receiver_id,
                                                  status: @request.status)
             push_notification(@request)
+            @request&.destroy
             render json: {message: 'You are friends now' ,friend: friend}
 
           elsif request_params[:status].to_i == 2
