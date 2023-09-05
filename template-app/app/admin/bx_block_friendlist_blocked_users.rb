@@ -1,6 +1,6 @@
 ActiveAdmin.register BxBlockFriendlist::BlockedUser, as: 'Block_user' do
   permit_params :account_id, :blocked_account_id
-
+  actions :index, :show
   index do
     selectable_column
     id_column

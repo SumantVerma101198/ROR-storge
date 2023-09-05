@@ -27,10 +27,10 @@ RSpec.describe Admin::BlockUsersController, type: :controller do
     end
   end
 
-  describe 'POST #create' do
-    it 'creates a new blocked user' do
-      post :create, params: { block_user: { account_id: @account1.id, blocked_account_id: @account2.id } }
-      expect(response.status).to eq(200)
-    end
-  end
+  # describe 'POST #create' do
+  #   it 'creates a new blocked user' do
+  #     post :create, params: { block_user: { account_id: @account1.id, blocked_account_id: @account2.id } }
+  #     expect(response.status).to eq(200)
+  #   end
+  # end
 end
