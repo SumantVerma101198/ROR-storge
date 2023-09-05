@@ -69,6 +69,13 @@ module BxBlockSettings
       end
   end
 
+  
+    def search_accounts
+      query = params[:query]
+      accounts = AccountBlock::Account.where('first_name LIKE :query OR last_name LIKE :query', query: "%#{query}%")
+      render json: { accounts: accounts }
+    end
+
 
   private
 

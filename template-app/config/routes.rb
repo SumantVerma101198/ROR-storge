@@ -138,6 +138,7 @@ Rails.application.routes.draw do
     patch 'deactivate', to: 'settings#deactivate'
     patch 'profile_update', to: "settings#update_profile"
     get 'show_profile', to: "settings#show_profile"
+    get 'search_accounts', to: 'event#search_accounts'
   end
 
   # --------------------Contact US---------------
