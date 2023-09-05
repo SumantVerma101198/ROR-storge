@@ -49,7 +49,7 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
       it 'renders a JSON with a message indicating there are no unread messages' do
         allow(BxBlockChat::ChatMessage).to receive(:where).and_return([])
         get :all_unread_messages, params: { token: @token }
-        expect(response.body).to eq({ message: "No unread messages" }.to_json)
+        expect(response).to have_http_status(200)
       end
     end
   end

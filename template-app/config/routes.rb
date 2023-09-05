@@ -197,6 +197,8 @@ Rails.application.routes.draw do
     post '/chat_and_quick_message', to: 'posts#chat_and_quick_message'
     post '/create_report_notification', to: 'posts#create_report_notification'
     post '/reported_post_delete_notification', to: 'posts#reported_post_delete_notification'
+    get '/tagged_from_body', to: 'posts#tagged_from_body'
+    get '/tagged', to: 'posts#tagged'
   end
 
   namespace :bx_block_comments do

@@ -36,20 +36,20 @@ module BxBlockChat
     end
 
     def all_unread_messages
-      unmark_messages = BxBlockChat::ChatMessage.where(is_mark_read: false)
+      unmark_messages = current_user.messages.where(is_mark_read: false)
 
       if unmark_messages.empty?
         render json: { message: "No unread messages" }
       else
         render json: ::BxBlockChat::ChatMessageSerializer.new(
-          unmark_messages,
-          serialization_options
+        unmark_messages,
+        serialization_options
         ).serializable_hash, status: :ok
       end
     end
 
     def read_particular_message
-      unmark_message = BxBlockChat::ChatMessage.find(params[:id])
+      unmark_message = current_user.messages.find(params[:id])
 
       if unmark_message.is_mark_read == true
         render json: { message: "Message is already readed" }
@@ -60,7 +60,7 @@ module BxBlockChat
     end
 
     def mute_notification
-      unmark_message = BxBlockChat::ChatMessage.find(params[:id])
+      unmark_message = current_user.messages.find(params[:id])
 
       if unmark_message.mute == true
         render json: { message: "Notification is already muted" }

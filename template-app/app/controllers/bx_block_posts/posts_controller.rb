@@ -128,6 +128,24 @@ module BxBlockPosts
       end
     end
 
+    def tagged
+      user_name = current_user.user_name
+      tagged_posts = BxBlockPosts::Post.all.select { |post| post.tags.include?("@" + user_name) }
+      render json: { tagged_posts: tagged_posts }
+    end
+
+    def tagged_from_body
+      user_name = current_user.user_name
+      all_posts = BxBlockPosts::Post.all
+
+      tagged_posts = all_posts.select do |post|
+        mentions = post.body.scan(/@\w+/)
+        mentions.include?("@" + user_name)
+      end
+
+      render json: { tagged_posts: tagged_posts }
+    end
+
     private
 
     def posts_notifications(headings, contents, account_id, created_by)
