@@ -172,6 +172,7 @@ Rails.application.routes.draw do
     delete '/delete_message_one_to_one', to: 'messages#delete_message_one_to_one'
     get '/read_message_one_to_one', to: 'messages#read_message_one_to_one'
     get '/mute_message_one_to_one', to: 'messages#mute_message_one_to_one'
+    delete '/leave_chat', to: 'messages#leave_chat'
     resources :messages
   end
   get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'
@@ -203,6 +204,8 @@ Rails.application.routes.draw do
     post '/chat_and_quick_message', to: 'posts#chat_and_quick_message'
     post '/create_report_notification', to: 'posts#create_report_notification'
     post '/reported_post_delete_notification', to: 'posts#reported_post_delete_notification'
+    get '/tagged_from_body', to: 'posts#tagged_from_body'
+    get '/tagged', to: 'posts#tagged'
   end
 
   namespace :bx_block_comments do

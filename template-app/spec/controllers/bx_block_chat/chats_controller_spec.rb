@@ -15,9 +15,25 @@ RSpec.describe BxBlockChat::ChatsController, type: :controller do
   end
 
   describe '#create' do
+    context 'not creating chat name' do
+      it 'does not creates the chat name' do
+        account_ids = [1, 2, 3]
+        accounts_json = account_ids.to_json
+
+        post :create, params: { token: @token, chat: { name: 'New Name' }, accounts_id: accounts_json }
+        expect(response).to have_http_status(404)
+      end
+    end
+
     context 'creating chat name' do
       it 'creates the chat name' do
-        post :create, params: { token: @token, chat: { name: 'New Name' } }
+        user1 = FactoryBot.create(:account)
+        user2 = FactoryBot.create(:account)
+        user3 = FactoryBot.create(:account)
+        account_ids = [user1.id, user2.id, user3.id]
+        accounts_json = account_ids.to_json
+
+        post :create, params: { token: @token, chat: { name: 'New Group' }, accounts_id: accounts_json }
         expect(response).to have_http_status(201)
       end
     end

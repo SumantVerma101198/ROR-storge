@@ -214,4 +214,30 @@ RSpec.describe BxBlockPosts::PostsController, type: :controller do
       end
     end
   end
+
+  describe 'GET tagged' do
+    user = FactoryBot.create(:account,user_name: Faker::Internet.username)
+
+    it 'returns JSON with tagged posts' do
+      post1 = create(:post, tags: [Faker::Internet.username, Faker::Internet.username])
+      post2 = create(:post, tags: [Faker::Internet.username])
+
+      get :tagged, params: { token: @token }
+
+      expect(response).to have_http_status(:success)
+    end
+  end
+
+  describe 'GET tagged from body' do
+    user = FactoryBot.create(:account,user_name: Faker::Internet.username)
+
+    it 'returns JSON with tagged posts when present in body' do
+      post1 = create(:post, body: "#{Faker::Internet.username} #{Faker::Internet.username}")
+      post2 = create(:post, body: "#{Faker::Internet.username}")
+
+      get :tagged_from_body, params: { token: @token }
+
+      expect(response).to have_http_status(:success)
+    end
+  end
 end
