@@ -26,12 +26,24 @@ module BxBlockChat
       message = chat_room.messages.new(message_params)
       message.account_id = current_user.id
       if message.save
+        all_accounts = chat_room.accounts
+
+        all_accounts.each do |account|
+
+          BxBlockPushNotifications::PushNotification.create(
+            push_notificable_id: chat_room.id,
+            push_notificable_type: chat_room.class.name,
+            account_id: account.id,
+            remarks: chat_room.name
+          )
+        end
+
         render json: ::BxBlockChat::ChatMessageSerializer.new(
           message,
           serialization_options
         ).serializable_hash, status: :created
       else
-        render json: {errors: message.errors}, status: :unprocessable_entity
+        render json: { errors: message.errors }, status: :unprocessable_entity
       end
     end
 
@@ -67,6 +79,17 @@ module BxBlockChat
       else
         unmark_message.update(mute: true)
         render json: { message: "Notification is muted" }
+      end
+    end
+
+    def leave_chat
+      chat_room = BxBlockChat::Chat.find(params[:id])
+
+      if chat_room.accounts.include?(current_user)
+        chat_room.accounts.delete(current_user)
+        render json: { message: 'You have left the group.' }
+      else
+        render json: { message: 'You are not a member of the group.' }, status: :unprocessable_entity
       end
     end
 

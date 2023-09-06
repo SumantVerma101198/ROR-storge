@@ -166,6 +166,7 @@ Rails.application.routes.draw do
     delete '/delete_message_one_to_one', to: 'messages#delete_message_one_to_one'
     get '/read_message_one_to_one', to: 'messages#read_message_one_to_one'
     get '/mute_message_one_to_one', to: 'messages#mute_message_one_to_one'
+    delete '/leave_chat', to: 'messages#leave_chat'
     resources :messages
   end
   get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'

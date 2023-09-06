@@ -2,6 +2,7 @@ require 'rails_helper'
 RSpec.describe BxBlockChat::MessagesController, type: :controller do
 
   before(:each) do
+    @account = FactoryBot.create(:accounts)
     @user = FactoryBot.create(:account)
     @token = BuilderJsonWebToken.encode(@user.id)
     @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
@@ -140,6 +141,17 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
     it "deletes the message if it is present" do
       delete :delete_message_one_to_one, params: { token: @token, data: { attributes: { id: @read_message.id } } }
       expect(response).to have_http_status(200)
+    end
+  end
+
+  describe '#leave_chat' do
+    it 'removes the user from the chat' do
+      request.headers.merge!({ token: @token })
+      @chat_room.accounts << @account
+      delete :leave_chat, params: { id: @chat_room.id }
+      expect(response).to have_http_status(:ok)
+      parsed_response = JSON.parse(response.body)
+      expect(parsed_response['message']).to eq('You have left the group.')
     end
   end
 end
