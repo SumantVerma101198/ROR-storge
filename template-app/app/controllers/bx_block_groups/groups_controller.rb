@@ -109,7 +109,7 @@ module BxBlockGroups
       if @group.save
         invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account_id: current_user.id, status: 1,
                                                       is_admin: true)
-        invite_accounts(params[:account_ids]) if params[:account_ids].present?
+        invite_accounts(JSON.parse(params[:account_ids])) if params[:account_ids].present?
         account_ids =  params[:account_ids]
         @group.send_group_created_notification(account_ids, @group)
         render json: GroupSerializer.new(@group).serializable_hash, status: :ok
