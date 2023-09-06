@@ -47,6 +47,8 @@ module BxBlockGroups
       when 'az'
         @groups = @groups.order(name: :asc)
       end
+
+      @invitations_count = BxBlockGroups::Invitation.where(account_id: current_user.id, is_admin: false, status: nil).count
       groups_data = @groups.map do |group|
         {
           id: group.id,
@@ -54,7 +56,7 @@ module BxBlockGroups
           image: url_for(group.image)
         }
       end
-      render json: { message: 'general List of groups', groups: groups_data }
+      render json: { message: 'general List of groups', groups: groups_data , invitations_count: @invitations_count}
     end
 
     def group_info
