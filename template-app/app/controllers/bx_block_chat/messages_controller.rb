@@ -133,9 +133,8 @@ module BxBlockChat
       end
 
       if message.is_mark_read == false
-        if message.destroy
-          render json: { message: "Message deleted successfully" }, status: :ok
-        end
+        message.destroy
+        render json: { message: "Message deleted successfully" }, status: :ok
       end
     end
 
