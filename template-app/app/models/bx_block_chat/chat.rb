@@ -7,6 +7,8 @@ module BxBlockChat
       dependent: :destroy
     has_many :accounts, through: :accounts_chats
     has_many :messages, class_name: "BxBlockChat::ChatMessage", dependent: :destroy
+    has_many :chat_messages, class_name: "BxBlockChat::ChatMessage"
+    has_many :chat_messages, class_name: "BxBlockChat::ChatMessage"
 
     enum type: {single_user: 1, multiple_user: 2}
     has_one_attached :profile, dependent: :destroy

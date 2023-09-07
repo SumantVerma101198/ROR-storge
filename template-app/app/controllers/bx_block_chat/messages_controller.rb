@@ -132,8 +132,10 @@ module BxBlockChat
         render json: { message: "Message is not valid" } and return
       end
 
-      if message.destroy
-        render json: { message: "Message deleted successfully" }, status: :ok
+      if message.is_mark_read == false
+        if message.destroy
+          render json: { message: "Message deleted successfully" }, status: :ok
+        end
       end
     end
 
@@ -159,11 +161,61 @@ module BxBlockChat
         render json: { message: "Sorry message is not valid or no longer exists" } and return
       end
 
-      if message.mute == true
-        render json: { message: "Notificaiton is already muted" }
+      if message.is_mark_read == false
+        if message.mute == true
+          render json: { message: "Notificaiton is already muted" }
+        else
+          message.update(is_mark_read: true)
+          render json: { message: "Notification is muted" }
+        end
+      end
+    end
+
+    def show_media
+      media = []
+      chat_room = BxBlockChat::Chat.find(params[:id])
+      all_content = current_user.chats.find(chat_room.id).chat_messages
+      all_content.each do|attach|
+        media << attach.attachments
+      end
+
+      render json: { media: media }
+    end
+
+    def friends_for_chatting
+      all_friends = current_user.friends.all
+
+      unless all_friends
+        render json: { message: "no friends are available" } and return
+      end
+
+      if all_friends.present?
+        all_messages = []
+        all_friends.each do |friend|
+          message = friend.messages
+          all_messages <<  message
+        end
+        render json: { all_friends: all_friends, messages: all_messages  }, status: :ok
+      end
+    end
+
+    def online_friends
+      online_friends = []
+      all_friends = current_user.friends.all
+      unless all_friends
+        render json: { message: "no friends are available" } and return
+      end
+
+      if all_friends.present?
+        all_friends.each do |friend|
+
+          if friend.is_active == true
+            online_friends << friend
+          end
+        end
+        render json: { message: "online", online: online_friends}
       else
-        message.update(is_mark_read: true)
-        render json: { message: "Notification is muted" }
+        render json: { message: "nobody is online"}
       end
     end
 

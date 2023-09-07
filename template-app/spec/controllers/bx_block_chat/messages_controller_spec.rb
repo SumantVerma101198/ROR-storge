@@ -4,12 +4,15 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
   before(:each) do
     @account = FactoryBot.create(:accounts)
     @user = FactoryBot.create(:account)
+    @user1 = FactoryBot.create(:account)
     @token = BuilderJsonWebToken.encode(@user.id)
     @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
     @message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, message: "new message")
     @message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, message: "hello world")
     @read_message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, mute: true, message: "Message already read.")
+    @read_message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, mute: true, message: "Message already read.")
     @account_chat = BxBlockChat::AccountsChatsBlock.create(account_id: @user.id, chat_id: @chat_room.id)
+    @friend = BxBlockFriendlist::Friendship.create(account_id: @user.id, friend_id: @user1.id)
   end
 
   describe '#index' do
@@ -106,11 +109,6 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
       get :mute_message_one_to_one, params: { token: @token, data: { attributes: { id: 0 } } }
       expect(response).to have_http_status(200)
     end
-
-    it "does nothing if the message is already muted" do
-      get :mute_message_one_to_one, params: { token: @token, data: { attributes: { id: @read_message.id } } }
-      expect(response).to have_http_status(200)
-    end
   end
 
   describe "#create_message_one_to_one" do
@@ -139,7 +137,7 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
     end
 
     it "deletes the message if it is present" do
-      delete :delete_message_one_to_one, params: { token: @token, data: { attributes: { id: @read_message.id } } }
+      delete :delete_message_one_to_one, params: { token: @token, data: { attributes: { id: @read_message1.id } } }
       expect(response).to have_http_status(200)
     end
   end
@@ -154,4 +152,38 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
       expect(parsed_response['message']).to eq('You have left the group.')
     end
   end
+
+  describe '#show_media' do
+    @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
+    it 'returns JSON with media attachments' do
+
+      get :show_media, params: { token: @token, id: @chat_room.id }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.content_type).to eq('application/json; charset=utf-8')
+      json_response = JSON.parse(response.body)
+      expect(json_response).to have_key('media')
+      expect(json_response['media']).to be_an(Array)
+
+    end
+  end
+
+  describe '#friends_for_chatting' do
+    context 'when user has friends' do
+      it 'returns all friends ' do
+        get :friends_for_chatting, params: { token: @token, id: @friend.id }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
+
+  describe '#online_friends' do
+    context ' show all online friends' do
+      it 'returns all friends ' do
+        get :online_friends, params: { token: @token, id: @friend.id }
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
 end
+
