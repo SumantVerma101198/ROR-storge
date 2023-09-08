@@ -26,30 +26,42 @@ module BxBlockChat
       message = chat_room.messages.new(message_params)
       message.account_id = current_user.id
       if message.save
+        all_accounts = chat_room.accounts
+
+        all_accounts.each do |account|
+
+          BxBlockPushNotifications::PushNotification.create(
+            push_notificable_id: chat_room.id,
+            push_notificable_type: chat_room.class.name,
+            account_id: account.id,
+            remarks: chat_room.name
+          )
+        end
+
         render json: ::BxBlockChat::ChatMessageSerializer.new(
           message,
           serialization_options
         ).serializable_hash, status: :created
       else
-        render json: {errors: message.errors}, status: :unprocessable_entity
+        render json: { errors: message.errors }, status: :unprocessable_entity
       end
     end
 
     def all_unread_messages
-      unmark_messages = BxBlockChat::ChatMessage.where(is_mark_read: false)
+      unmark_messages = current_user.messages.where(is_mark_read: false)
 
       if unmark_messages.empty?
         render json: { message: "No unread messages" }
       else
         render json: ::BxBlockChat::ChatMessageSerializer.new(
-          unmark_messages,
-          serialization_options
+        unmark_messages,
+        serialization_options
         ).serializable_hash, status: :ok
       end
     end
 
     def read_particular_message
-      unmark_message = BxBlockChat::ChatMessage.find(params[:id])
+      unmark_message = current_user.messages.find(params[:id])
 
       if unmark_message.is_mark_read == true
         render json: { message: "Message is already readed" }
@@ -60,13 +72,24 @@ module BxBlockChat
     end
 
     def mute_notification
-      unmark_message = BxBlockChat::ChatMessage.find(params[:id])
+      unmark_message = current_user.messages.find(params[:id])
 
       if unmark_message.mute == true
         render json: { message: "Notification is already muted" }
       else
         unmark_message.update(mute: true)
         render json: { message: "Notification is muted" }
+      end
+    end
+
+    def leave_chat
+      chat_room = BxBlockChat::Chat.find(params[:id])
+
+      if chat_room.accounts.include?(current_user)
+        chat_room.accounts.delete(current_user)
+        render json: { message: 'You have left the group.' }
+      else
+        render json: { message: 'You are not a member of the group.' }, status: :unprocessable_entity
       end
     end
 
@@ -109,7 +132,8 @@ module BxBlockChat
         render json: { message: "Message is not valid" } and return
       end
 
-      if message.destroy
+      if message.is_mark_read == false
+        message.destroy
         render json: { message: "Message deleted successfully" }, status: :ok
       end
     end
@@ -136,11 +160,61 @@ module BxBlockChat
         render json: { message: "Sorry message is not valid or no longer exists" } and return
       end
 
-      if message.mute == true
-        render json: { message: "Notificaiton is already muted" }
+      if message.is_mark_read == false
+        if message.mute == true
+          render json: { message: "Notificaiton is already muted" }
+        else
+          message.update(is_mark_read: true)
+          render json: { message: "Notification is muted" }
+        end
+      end
+    end
+
+    def show_media
+      media = []
+      chat_room = BxBlockChat::Chat.find(params[:id])
+      all_content = current_user.chats.find(chat_room.id).chat_messages
+      all_content.each do|attach|
+        media << attach.attachments
+      end
+
+      render json: { media: media }
+    end
+
+    def friends_for_chatting
+      all_friends = current_user.friends.all
+
+      unless all_friends
+        render json: { message: "no friends are available" } and return
+      end
+
+      if all_friends.present?
+        all_messages = []
+        all_friends.each do |friend|
+          message = friend.messages
+          all_messages <<  message
+        end
+        render json: { all_friends: all_friends, messages: all_messages  }, status: :ok
+      end
+    end
+
+    def online_friends
+      online_friends = []
+      all_friends = current_user.friends.all
+      unless all_friends
+        render json: { message: "no friends are available" } and return
+      end
+
+      if all_friends.present?
+        all_friends.each do |friend|
+
+          if friend.is_active == true
+            online_friends << friend
+          end
+        end
+        render json: { message: "online", online: online_friends}
       else
-        message.update(is_mark_read: true)
-        render json: { message: "Notification is muted" }
+        render json: { message: "nobody is online"}
       end
     end
 

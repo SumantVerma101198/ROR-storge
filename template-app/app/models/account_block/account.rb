@@ -44,6 +44,8 @@ module AccountBlock
 
     has_many :add_stories, class_name: "BxBlockAddStory::AddStory"
     has_many :create_add_stories, class_name: "BxBlockAddStory::CreateAddStory"
+    has_many :chat_messages, class_name: "BxBlockChat::ChatMessage"
+    has_many :chats, through: :chat_messages, class_name: "BxBlockChat::Chat"
     scope :active, -> { where(activated: true) }
     scope :existing_accounts, -> { where(status: ["regular", "suspended"]) }
 

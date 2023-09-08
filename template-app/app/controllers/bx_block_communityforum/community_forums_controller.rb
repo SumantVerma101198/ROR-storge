@@ -3,11 +3,26 @@ module BxBlockCommunityforum
     before_action :load_community, only: [:show, :update, :destroy, :settings, :taggings]
 
     def create
+      invite_community = []
       community = CommunityForum.new(community_params.merge(account_id: current_user.id))
       if community.save
         community.join_requests.create(account_id: @current_user.id, followed: true)
-        render json: CommunityForumSerializer.new(community, { params: { current_user: current_user } }).serializable_hash,
-               status: :created
+        @community = community
+        if @community.admin?(current_user)
+          invited_account_ids = JSON.parse(params[:data][:attributes][:account_id]) rescue nil
+          if invited_account_ids.present?
+            invited_accounts = AccountBlock::Account.where(id: invited_account_ids)
+            invite_community.push(invited_accounts)
+
+            notifications = invited_accounts.map{ |account| invite_notifications('Community invitation', 'You have been invited to join the community.', account.id, current_user.id) }
+
+            render json: { community_details: community, invited: invited_accounts.size, community: invite_community, notifications: notifications }, status: :ok
+          else
+            render json: { message: 'Failed!' }, status: :unprocessable_entity
+          end
+        else
+          render json: { message: 'Only admin can send invitation' }
+        end
       else
         render json: ErrorSerializer.new(community).serializable_hash, status: :unprocessable_entity
       end
@@ -157,6 +172,16 @@ module BxBlockCommunityforum
 
     private
 
+    def invite_notifications(headings, contents, account_id, created_by)
+      BxBlockNotifications::Notification.create(
+        headings: headings,
+        contents: contents,
+        app_url: '',
+        account_id: account_id,
+        created_by: created_by
+      )
+    end
+
     def create_and_save_notification(headings, contents, post)
       notification = BxBlockNotifications::Notification.new(
         headings: headings,
@@ -194,7 +219,8 @@ module BxBlockCommunityforum
         :join_request,
         :labels_or_tags,
         :forum_category,
-        :privacy
+        :privacy,
+        :account_id
       )
     end
 

@@ -17,13 +17,37 @@ module BxBlockChat
     def create
       chat = BxBlockChat::Chat.new(chat_params)
       chat.chat_type = "multiple_user"
+
       if chat.save
-        BxBlockChat::AccountsChatsBlock.create(account_id: current_user.id,
+        BxBlockChat::AccountsChatsBlock.create(
+          account_id: current_user.id,
           chat_id: chat.id,
-          status: :admin)
-        render json: ::BxBlockChat::ChatSerializer.new(chat, serialization_options).serializable_hash, status: :created
+          status: :admin
+        )
+        @new_cats = []
+        accounts_id = JSON.parse(params[:accounts_id])
+        accounts = AccountBlock::Account.where(id: accounts_id)
+
+        if accounts.present?
+          accounts.each do |account|
+            chat_user = BxBlockChat::AccountsChatsBlock.new(
+              chat_id: chat.id,
+              account_id: account.id
+            )
+
+            if chat_user.save
+              @new_cats.push(chat_user.chat)
+            else
+              return render json: { errors: chat_user.errors }, status: :unprocessable_entity
+            end
+          end
+
+          render json: ChatOnlySerializer.new(@new_cats.first, meta: {}).serializable_hash, status: :created
+        else
+          not_found
+        end
       else
-        render json: {errors: chat.errors}, status: :unprocessable_entity
+        render json: { errors: chat.errors }, status: :unprocessable_entity
       end
     end
 
