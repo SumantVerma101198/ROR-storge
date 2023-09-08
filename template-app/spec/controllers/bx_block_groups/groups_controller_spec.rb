@@ -98,11 +98,13 @@ RSpec.describe BxBlockGroups::GroupsController, type: :controller do
       request.headers.merge!({ token: @token })
       post :create, params: { name: 'Test Group' }
       expect(response).to have_http_status(:ok)
+      parsed_response = JSON.parse(response.body)
     end
     it 'sends invitations to specified accounts' do
       request.headers.merge!({ token: @token })
-      post :create, params: { name: 'Test Group', account_ids: [@account.id, @account2.id] }
+      post :create, params: { name: 'Test Group', account_ids: "[#{@account.id} , #{@account2.id}]" }
       expect(BxBlockGroups::Invitation.last(2).pluck(:account_id)).to match_array([@account.id, @account2.id])
+      parsed_response = JSON.parse(response.body)
     end
   end
 
