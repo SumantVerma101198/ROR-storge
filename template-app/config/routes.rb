@@ -170,6 +170,9 @@ Rails.application.routes.draw do
     get '/friends_for_chatting', to: 'messages#friends_for_chatting'
     get '/show_media', to: 'messages#show_media'
     get '/online_friends', to: 'messages#online_friends'
+    put '/current_user_offline', to: 'messages#current_user_offline'
+    put '/current_user_online', to: 'messages#current_user_online'
+    get '/show_all_unread_messages', to: 'messages#show_all_unread_messages'
     resources :messages
   end
   get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'

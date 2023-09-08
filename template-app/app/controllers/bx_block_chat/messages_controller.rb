@@ -218,6 +218,23 @@ module BxBlockChat
       end
     end
 
+    def current_user_offline
+      if current_user.is_active == true
+        current_user.update(is_active: false)
+      end
+    end
+
+    def current_user_online
+      if current_user.is_active == false
+        current_user.update(is_active: true)
+      end
+    end
+
+    def show_all_unread_messages
+      messages = current_user.messages.where(chat_id: nil, is_mark_read: false)
+      render json: { message: "all unread_messages", messages: messages}
+    end
+
     private
 
     def message_params

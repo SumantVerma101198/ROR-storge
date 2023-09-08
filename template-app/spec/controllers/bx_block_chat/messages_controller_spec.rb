@@ -5,10 +5,13 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
     @account = FactoryBot.create(:accounts)
     @user = FactoryBot.create(:account)
     @user1 = FactoryBot.create(:account)
+    @user2 = FactoryBot.create(:account, is_active: true)
+    @user3 = FactoryBot.create(:account, is_active: false)
     @token = BuilderJsonWebToken.encode(@user.id)
     @chat_room = BxBlockChat::Chat.create(name: "Support Group", chat_type: 1)
     @message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, message: "new message")
     @message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, message: "hello world")
+    @message2 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: nil, is_mark_read: false, message: "hello world")
     @read_message = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: true, mute: true, message: "Message already read.")
     @read_message1 = BxBlockChat::ChatMessage.create(account_id: @user.id, chat_id: @chat_room.id, is_mark_read: false, mute: true, message: "Message already read.")
     @account_chat = BxBlockChat::AccountsChatsBlock.create(account_id: @user.id, chat_id: @chat_room.id)
@@ -151,6 +154,13 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
       parsed_response = JSON.parse(response.body)
       expect(parsed_response['message']).to eq('You have left the group.')
     end
+
+    it 'does not removes the user from the chat' do
+      request.headers.merge!({ token: @token })
+      @chat_room.accounts = []
+      delete :leave_chat, params: { id: @chat_room.id }
+      expect(response).to have_http_status(422)
+    end
   end
 
   describe '#show_media' do
@@ -183,6 +193,27 @@ RSpec.describe BxBlockChat::MessagesController, type: :controller do
         get :online_friends, params: { token: @token, id: @friend.id }
         expect(response).to have_http_status(:ok)
       end
+    end
+  end
+
+  describe "#current_user_offline" do
+    it 'making user offline' do
+      put :current_user_offline, params: { token: @token, id: @user2.id }
+      expect(response).to have_http_status(204)
+    end
+  end
+
+  describe "#current_user_online" do
+    it 'making user online' do
+      put :current_user_online, params: { token: @token, id: @user3.id }
+      expect(response).to have_http_status(204)
+    end
+  end
+
+  describe "#show_all_unread_messages" do
+    it 'showing all unread messages' do
+      get :show_all_unread_messages, params: { token: @token, id: @message2 }
+      expect(response).to have_http_status(200)
     end
   end
 end
