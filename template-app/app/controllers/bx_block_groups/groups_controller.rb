@@ -15,6 +15,7 @@ module BxBlockGroups
       when 'az'
         @groups = @groups.order(name: :asc)
       end
+      @invitations_count = BxBlockGroups::Invitation.where(account_id: current_user.id, is_admin: false, status: nil).count
       groups_data = @groups.map do |group|
         account_ids = BxBlockGroups::Invitation.where(status: 1, group_id: group.id).pluck(:account_id)
         accounts = group.accounts.where(id: account_ids)
@@ -22,19 +23,17 @@ module BxBlockGroups
         {
           id: group.id,
           name: group.name,
-          admin: group.admin,
           image: url_for(group.image),
-          count: accounts.count - 1,
+          friends_count: accounts.count - 1,
           accounts: accounts.map do |account|
             {
-              id: account.id,
-              name: account.first_name
+              account: account
             }
           end
         }
       end
 
-      render json: { message: 'List of groups', groups: groups_data }
+      render json: { message: 'List of groups', groups: groups_data, invitations_count: @invitations_count}
     end
 
     def general
@@ -47,6 +46,8 @@ module BxBlockGroups
       when 'az'
         @groups = @groups.order(name: :asc)
       end
+
+      @invitations_count = BxBlockGroups::Invitation.where(account_id: current_user.id, is_admin: false, status: nil).count
       groups_data = @groups.map do |group|
         {
           id: group.id,
@@ -54,7 +55,7 @@ module BxBlockGroups
           image: url_for(group.image)
         }
       end
-      render json: { message: 'general List of groups', groups: groups_data }
+      render json: { message: 'general List of groups', groups: groups_data , invitations_count: @invitations_count}
     end
 
     def group_info
@@ -64,9 +65,8 @@ module BxBlockGroups
       group_data = {
         id: @group.id,
         name: @group.name,
-        admin: @group.admin,
         image: url_for(@group.image),
-        members: members.map { |member| { id: member.id, name: member.first_name } }
+        members: members.all
       }
 
       render json: { message: 'Group information', group: group_data }
@@ -89,8 +89,8 @@ module BxBlockGroups
           image: url_for(@group.image),
           member_count: members.count,
           post_count: posts.count,
-          members: members.map { |member| { id: member.id, name: member.first_name } },
-        posts: posts.map { |post| { id: post.id, content: post.content, images: post.images.map { |image| url_for(image) } , videos: post.videos.map { |video| url_for(video) }} }
+          members: members.all,
+        posts: posts.map { |post| { id: post.id, content: post.content, images: post.images.map { |image| url_for(image) } , videos: post.videos.map { |video| url_for(video) }, posted_by: post.account} }
         }
 
         render json: { message: 'Group information', group: group_data }
@@ -108,8 +108,8 @@ module BxBlockGroups
       @group.image.attach(params[:image])
       if @group.save
         invitation = BxBlockGroups::Invitation.create(group_id: @group.id, account_id: current_user.id, status: 1,
-                                                      is_admin: true)
-        invite_accounts(params[:account_ids]) if params[:account_ids].present?
+                                                     is_admin: true)
+        invite_accounts(JSON.parse(params[:account_ids])) if params[:account_ids].present?
         account_ids =  params[:account_ids]
         @group.send_group_created_notification(account_ids, @group)
         render json: GroupSerializer.new(@group).serializable_hash, status: :ok
