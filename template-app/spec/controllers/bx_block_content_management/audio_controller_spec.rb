@@ -39,10 +39,16 @@ RSpec.describe BxBlockContentManagement::AudioController, type: :controller do
       expect(response).to have_http_status(:success)
     end
 
+    it 'moves audio document' do
+      request.headers.merge!({ token: @token })
+      patch :move, format: :json, params:{new_folder_id: @folder.id, id: @audio.id}
+      expect(response).to have_http_status(:ok)
+    end
+
     it 'does not shows the image' do
       request.headers.merge!({ token: @token })
       get :show, format: :json, params:{id: 0}
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:not_found)
     end
 
      it 'deletes the audio' do
@@ -54,7 +60,7 @@ RSpec.describe BxBlockContentManagement::AudioController, type: :controller do
     it 'do not deletes the audio' do
       request.headers.merge!({ token: @token })
       delete :destroy, format: :json, params:{id: 0}
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:not_found)
     end
 
   end
