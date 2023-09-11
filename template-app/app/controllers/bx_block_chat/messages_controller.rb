@@ -164,7 +164,7 @@ module BxBlockChat
         if message.mute == true
           render json: { message: "Notificaiton is already muted" }
         else
-          message.update(is_mark_read: true)
+          message.update(mute: true)
           render json: { message: "Notification is muted" }
         end
       end

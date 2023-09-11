@@ -172,8 +172,8 @@ Rails.application.routes.draw do
     post '/create_message_one_to_one', to: 'messages#create_message_one_to_one'
     get '/show_all_messages_one_to_one', to: 'messages#show_all_messages_one_to_one'
     delete '/delete_message_one_to_one', to: 'messages#delete_message_one_to_one'
-    get '/read_message_one_to_one', to: 'messages#read_message_one_to_one'
-    get '/mute_message_one_to_one', to: 'messages#mute_message_one_to_one'
+    put '/read_message_one_to_one', to: 'messages#read_message_one_to_one'
+    put '/mute_message_one_to_one', to: 'messages#mute_message_one_to_one'
     delete '/leave_chat', to: 'messages#leave_chat'
     get '/friends_for_chatting', to: 'messages#friends_for_chatting'
     get '/show_media', to: 'messages#show_media'
@@ -184,8 +184,8 @@ Rails.application.routes.draw do
     resources :messages
   end
   get '/all_unread_messages', to: 'bx_block_chat/messages#all_unread_messages'
-  get '/read_particular_message/:id', to: 'bx_block_chat/messages#read_particular_message'
-  get '/mute_notification/:id', to: 'bx_block_chat/messages#mute_notification'
+  put '/read_particular_message/:id', to: 'bx_block_chat/messages#read_particular_message'
+  put '/mute_notification/:id', to: 'bx_block_chat/messages#mute_notification'
 
   patch '/read_messages', to: 'bx_block_chat/chats#read_messages'
 
