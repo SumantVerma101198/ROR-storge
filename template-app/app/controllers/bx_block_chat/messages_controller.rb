@@ -184,17 +184,15 @@ module BxBlockChat
     def friends_for_chatting
       all_friends = current_user.friends.all
 
-      unless all_friends
-        render json: { message: "no friends are available" } and return
-      end
-
       if all_friends.present?
         all_messages = []
         all_friends.each do |friend|
           message = friend.messages
           all_messages <<  message
         end
-        render json: { all_friends: all_friends, messages: all_messages  }, status: :ok
+        render json: { all_friends: all_friends, messages: all_messages }, status: :ok
+      else
+        render json: { message: "No friends are available" }, status: :ok
       end
     end
 
