@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2023_06_13_104006) do
+ActiveRecord::Schema.define(version: 2023_09_07_110700) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -68,6 +68,9 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.boolean "terms_and_condition", default: false
     t.string "place"
     t.text "bio"
+    t.boolean "is_private", default: false
+    t.string "device_token"
+    t.boolean "is_active", default: false
     t.index ["is_blacklisted"], name: "index_accounts_on_is_blacklisted"
   end
 
@@ -276,13 +279,12 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
   end
 
   create_table "audios", force: :cascade do |t|
-    t.integer "attached_item_id"
-    t.string "attached_item_type"
-    t.string "audio"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["attached_item_id"], name: "index_audios_on_attached_item_id"
-    t.index ["attached_item_type"], name: "index_audios_on_attached_item_type"
+    t.string "title"
+    t.text "description"
+    t.integer "folder_id"
+    t.string "labels", default: [], array: true
   end
 
   create_table "authors", force: :cascade do |t|
@@ -325,6 +327,13 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.index ["account_id"], name: "index_black_list_users_on_account_id"
   end
 
+  create_table "blocked_users", force: :cascade do |t|
+    t.integer "account_id"
+    t.integer "blocked_account_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "bookmarks", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "content_id", null: false
@@ -341,6 +350,15 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.integer "currency", default: 0
   end
 
+  create_table "bx_block_add_story_create_add_stories", force: :cascade do |t|
+    t.string "location"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "tags", default: [], array: true
+    t.bigint "account_id"
+    t.index ["account_id"], name: "index_bx_block_add_story_create_add_stories_on_account_id"
+  end
+
   create_table "bx_block_appointment_management_booked_slots", force: :cascade do |t|
     t.bigint "order_id"
     t.string "start_time"
@@ -349,6 +367,41 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.date "booking_date"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "bx_block_posts_reports", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "post_id", null: false
+    t.integer "reason"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["account_id"], name: "index_bx_block_posts_reports_on_account_id"
+    t.index ["post_id"], name: "index_bx_block_posts_reports_on_post_id"
+  end
+
+  create_table "bx_block_settings_events", force: :cascade do |t|
+    t.string "name"
+    t.date "start_date"
+    t.datetime "start_time"
+    t.integer "privacy"
+    t.integer "category"
+    t.string "location"
+    t.string "link"
+    t.text "details"
+    t.boolean "deleted", default: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "account_id"
+    t.string "labels", default: [], array: true
+    t.index ["account_id"], name: "index_bx_block_settings_events_on_account_id"
+  end
+
+  create_table "bx_block_settings_invitations", force: :cascade do |t|
+    t.integer "status", default: 0
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.bigint "event_id"
+    t.bigint "account_id"
   end
 
   create_table "bx_block_terms_and_conditions_terms_and_conditions", force: :cascade do |t|
@@ -530,6 +583,7 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.boolean "is_mark_read", default: false
     t.integer "message_type"
     t.string "attachment"
+    t.boolean "mute", default: false
     t.index ["account_id"], name: "index_chat_messages_on_account_id"
     t.index ["chat_id"], name: "index_chat_messages_on_chat_id"
   end
@@ -557,6 +611,7 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.text "comment"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.bigint "parent_id"
     t.index ["account_id"], name: "index_comments_on_account_id"
   end
 
@@ -587,6 +642,9 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.boolean "post_request", default: false, null: false
     t.boolean "join_request", default: false, null: false
     t.integer "status", default: 0, null: false
+    t.boolean "privacy"
+    t.string "forum_category"
+    t.string "labels_or_tags"
     t.index ["account_id"], name: "index_community_forums_on_account_id"
   end
 
@@ -618,6 +676,8 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.text "details"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.bigint "account_id"
+    t.index ["account_id"], name: "index_contacts_on_account_id"
   end
 
   create_table "content_management_videos", force: :cascade do |t|
@@ -862,6 +922,15 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.index ["item_id"], name: "index_dimensions_on_item_id"
   end
 
+  create_table "documents", force: :cascade do |t|
+    t.string "title"
+    t.string "description"
+    t.integer "folder_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.boolean "hidden", default: false
+  end
+
   create_table "educational_qualification_field_study", force: :cascade do |t|
     t.integer "educational_qualification_id"
     t.integer "field_study_id"
@@ -936,6 +1005,14 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.datetime "updated_at", precision: 6, null: false
   end
 
+  create_table "folders", force: :cascade do |t|
+    t.string "name"
+    t.integer "parent_folder_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.boolean "hidden", default: false
+  end
+
   create_table "follows", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "content_provider_id"
@@ -945,10 +1022,54 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.index ["content_provider_id"], name: "index_follows_on_content_provider_id"
   end
 
+  create_table "friend_requests", force: :cascade do |t|
+    t.integer "sender_id"
+    t.integer "receiver_id"
+    t.integer "status"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "friendships", force: :cascade do |t|
+    t.integer "account_id"
+    t.integer "friend_id"
+    t.integer "status"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "global_settings", force: :cascade do |t|
     t.string "notice_period"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+  end
+
+  create_table "group_invitations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "group_id", null: false
+    t.integer "status"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.boolean "is_admin", default: false
+    t.boolean "is_notification_enable", default: true
+    t.index ["account_id"], name: "index_group_invitations_on_account_id"
+    t.index ["group_id"], name: "index_group_invitations_on_group_id"
+  end
+
+  create_table "group_posts", force: :cascade do |t|
+    t.bigint "group_id", null: false
+    t.bigint "account_id", null: false
+    t.text "content"
+    t.index ["account_id"], name: "index_group_posts_on_account_id"
+    t.index ["group_id"], name: "index_group_posts_on_group_id"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.string "name"
+    t.boolean "admin", default: false
+    t.boolean "muted"
+    t.datetime "created_at"
+    t.datetime "updated_at"
   end
 
   create_table "hobbies_and_interests", force: :cascade do |t|
@@ -962,13 +1083,12 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
   end
 
   create_table "images", force: :cascade do |t|
-    t.integer "attached_item_id"
-    t.string "attached_item_type"
-    t.string "image"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
-    t.index ["attached_item_id"], name: "index_images_on_attached_item_id"
-    t.index ["attached_item_type"], name: "index_images_on_attached_item_type"
+    t.string "title"
+    t.text "description"
+    t.integer "folder_id"
+    t.string "labels", default: [], array: true
   end
 
   create_table "industries", force: :cascade do |t|
@@ -1224,6 +1344,10 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.integer "account_id"
     t.string "mention"
     t.bigint "set_location_id"
+    t.string "location"
+    t.string "tags", default: [], array: true
+    t.integer "original_post_id"
+    t.index ["original_post_id"], name: "index_posts_on_original_post_id"
     t.index ["set_location_id"], name: "index_posts_on_set_location_id"
   end
 
@@ -1351,6 +1475,11 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.datetime "updated_at", precision: 6, null: false
   end
 
+  create_table "search_histories", force: :cascade do |t|
+    t.string "search_query"
+    t.datetime "searched_at"
+  end
+
   create_table "seller_accounts", force: :cascade do |t|
     t.string "firm_name"
     t.string "full_phone_number"
@@ -1386,6 +1515,14 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
   create_table "settings", force: :cascade do |t|
     t.string "title"
     t.string "name"
+  end
+
+  create_table "shares", force: :cascade do |t|
+    t.integer "shared_to"
+    t.integer "document_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.integer "video_id"
   end
 
   create_table "shipment_values", force: :cascade do |t|
@@ -1515,6 +1652,14 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
     t.datetime "updated_at", precision: 6, null: false
   end
 
+  create_table "videos", force: :cascade do |t|
+    t.string "title"
+    t.text "description"
+    t.integer "folder_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+  end
+
   create_table "view_profiles", force: :cascade do |t|
     t.integer "profile_bio_id"
     t.integer "view_by_id"
@@ -1532,6 +1677,9 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
   add_foreign_key "black_list_users", "accounts"
   add_foreign_key "bookmarks", "accounts"
   add_foreign_key "bookmarks", "contents"
+  add_foreign_key "bx_block_add_story_create_add_stories", "accounts"
+  add_foreign_key "bx_block_posts_reports", "accounts"
+  add_foreign_key "bx_block_posts_reports", "posts"
   add_foreign_key "catalogue_reviews", "catalogues"
   add_foreign_key "catalogue_variants", "catalogue_variant_colors"
   add_foreign_key "catalogue_variants", "catalogue_variant_sizes"
@@ -1553,6 +1701,7 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
   add_foreign_key "community_forum_posts", "posts"
   add_foreign_key "community_forums", "accounts"
   add_foreign_key "connections", "accounts"
+  add_foreign_key "contacts", "accounts"
   add_foreign_key "contents", "authors"
   add_foreign_key "contents_languages", "accounts"
   add_foreign_key "contents_languages", "language_options_languages"
@@ -1562,6 +1711,10 @@ ActiveRecord::Schema.define(version: 2023_06_13_104006) do
   add_foreign_key "delivery_addresses", "accounts"
   add_foreign_key "dimensions", "items"
   add_foreign_key "follows", "accounts"
+  add_foreign_key "group_invitations", "accounts"
+  add_foreign_key "group_invitations", "groups"
+  add_foreign_key "group_posts", "accounts"
+  add_foreign_key "group_posts", "groups"
   add_foreign_key "items", "shipments"
   add_foreign_key "mentions_taggings", "accounts"
   add_foreign_key "notifications", "accounts"

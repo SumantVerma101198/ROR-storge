@@ -738,6 +738,7 @@ DEPENDENCIES
   active_admin_role
   activeadmin
   activeadmin_json_editor
+  acts-as-taggable-on
   builder_base (= 0.0.55)
   bx_block_account_groups (= 0.0.2)
   bx_block_activity_feed (= 0.0.9)
